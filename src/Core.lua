@@ -60,8 +60,9 @@ end
 -- A tracker remembers what the last readable check saw:
 --   hadBuff: had Well Fed; nil until the first observation (baseline only)
 --   expires: when that Well Fed runs out (GetTime() clock), nil if unknown
---   overdue: Well Fed ran out while buffs were hidden (combat) and the
---            "fight's over" message and reminder series are still owed
+--   overdue: Well Fed ran out while buffs were hidden (combat). Nothing was
+--            said then; the one message and the reminder series are owed at
+--            the next readable check
 function Core.newTracker()
 	return { hadBuff = nil, expires = nil, overdue = false }
 end
@@ -159,17 +160,19 @@ end
 --   announce:    print a falloff phrase now
 --   arm:         (re)start the reminder series, replacing any pending one
 --   cancel:      stop any pending reminder
---   afterCombat: print the "fight's over" message now
+--   afterCombat: print the late falloff message now: Well Fed ran out while
+--                buffs were hidden and this is the first readable check
+-- A falloff gives exactly one of announce and afterCombat, never both.
 function Core.onAuraChange(tracker, state, settings)
 	local result = { announce = false, arm = false, cancel = false, afterCombat = false }
 	if state.hasBuff == nil then
-		-- Buffs could not be read (e.g. hidden in combat). Food can't be eaten
-		-- in combat, so once the known end time has passed, Well Fed is gone.
+		-- Buffs could not be read (e.g. hidden in combat). Once the known end
+		-- time has passed, Well Fed is probably gone. Say nothing yet: the
+		-- player can't eat in combat, and the next readable check confirms it.
 		if tracker.hadBuff and tracker.expires and state.now and state.now >= tracker.expires then
 			tracker.hadBuff = false
 			tracker.expires = nil
-			tracker.overdue = settings.enabled and true or false
-			result.announce = Core.canSpeak(state, settings) and true or false
+			tracker.overdue = true
 		end
 		return result
 	end
@@ -181,8 +184,8 @@ function Core.onAuraChange(tracker, state, settings)
 
 	if overdue then
 		-- First readable check after Well Fed ran out in combat.
-		if not hasBuff and Core.keepsSeries(settings) then
-			result.arm = true
+		if not hasBuff and settings.enabled then
+			result.arm = settings.remindersOn and true or false
 			result.afterCombat = Core.canSpeak(state, settings) and true or false
 		end
 		return result
@@ -258,12 +261,12 @@ function Core.loadedMessage(version, enabled)
 	return "loaded" .. version .. ". Snack alerts are off. /peckish on to arm them."
 end
 
--- Reads a /peckish argument: returns "open", "on", "off" or "status".
+-- Reads a /peckish argument: returns "open", "on", "off", "test" or "status".
 function Core.parseCommand(msg)
 	local arg = (msg or ""):match("^%s*(.-)%s*$"):lower()
 	if arg == "" then
 		return "open"
-	elseif arg == "on" or arg == "off" then
+	elseif arg == "on" or arg == "off" or arg == "test" then
 		return arg
 	end
 	return "status"

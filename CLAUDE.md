@@ -5,7 +5,8 @@ player's "Well Fed" food buff falls off it prints a silly message to the
 player's own chat frame (never to a chat channel), then reminds them if they
 have not eaten again (by default once, 60 s later). `/peckish` opens a small
 settings window: quiet while dead or resting, and the reminder interval, count
-or "until I eat". `/peckish on` and `/peckish off` toggle the addon. Settings
+or "until I eat". `/peckish on` and `/peckish off` toggle the addon and
+`/peckish test` prints a sample message. Settings
 are saved in `FeelingPeckishDB`. One window, no other UI, no libraries.
 
 ## Spec
@@ -41,7 +42,7 @@ builds fine (the version is then `<tag>-<n>-g<hash>`).
 | `src/Init.lua` | WoW glue: events, the reminder timer, slash command, SavedVariables |
 | `spec/` | busted tests, one `<Module>_spec.lua` per module |
 | `scripts/` | Developer scripts (not shipped) |
-| `docs/` | Design specs and plans (not shipped) |
+| `docs/` | User guide, the CurseForge page (`docs/curseforge/`), design specs and plans (not shipped) |
 | `.pkgmeta` | Packager config: files left out of the package |
 
 ## Code rules
@@ -79,6 +80,8 @@ list; for example:
   Accept saves them.
 - Interval 30 s, count 3: three reminders 30 s apart, then silence.
 - `/peckish off`, lose the buff: nothing is printed. `/peckish on` turns it back on.
+- Let Well Fed run out mid-fight: nothing during the fight, one "Fight's
+  over" message when combat ends.
 - `/reload` (or log out and in): all settings are kept.
 
 ## Changes and releases

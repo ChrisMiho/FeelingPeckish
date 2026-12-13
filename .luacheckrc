@@ -27,6 +27,7 @@ read_globals = {
 	"C_Timer",
 	"GetAddOnMetadata",
 	"GetTime",
+	"InCombatLockdown",
 	"C_UnitAuras",
 	"CreateFrame",
 	"DEFAULT_CHAT_FRAME",

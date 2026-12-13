@@ -4,6 +4,9 @@
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## Category: Miscellaneous
+## IconTexture: Interface\Icons\INV_Misc_Food_15
+## X-License: MIT
+## X-Website: https://github.com/ChrisMiho/FeelingPeckish
 ## SavedVariables: FeelingPeckishDB
 
 src\Phrases.lua

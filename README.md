@@ -6,7 +6,10 @@ runs out and prints a silly message in your own chat frame, plus one reminder
 messages; nothing is ever sent to a chat channel. One small settings window,
 no libraries.
 
-Status: v0.3.0, notices Well Fed running out in combat (v0.2.0 added the settings window). See [PRD.md](PRD.md) for the design.
+![FeelingPeckish banner](docs/curseforge/images/banner.png)
+
+Status: v1.0.0. New here? Read the [user guide](docs/GUIDE.md). The design is
+in [PRD.md](PRD.md).
 
 ## Commands
 
@@ -15,6 +18,7 @@ Status: v0.3.0, notices Well Fed running out in combat (v0.2.0 added the setting
 | `/peckish` | Open the settings window (again to close it) |
 | `/peckish on` | Turn the messages on |
 | `/peckish off` | Turn the messages off |
+| `/peckish test` | Print a sample message |
 
 The settings are saved per account in `FeelingPeckishDB`.
 
@@ -80,6 +84,8 @@ every push and pull request.
 | `src/` | Addon code. Pure logic files have no WoW API calls and are unit tested |
 | `spec/` | busted unit tests |
 | `scripts/` | Developer scripts (not shipped) |
+| `docs/GUIDE.md` | User guide |
+| `docs/curseforge/` | The CurseForge page: description, images and a publishing checklist |
 | `.pkgmeta` | Packager config: files to leave out of the zip |
 
 ### Releasing
@@ -93,6 +99,8 @@ every push and pull request.
    ```
 
 3. The Release workflow builds the zip and attaches it to a GitHub release.
+   It also uploads to CurseForge once that is set up; see
+   [docs/curseforge/README.md](docs/curseforge/README.md).
 
 ## Licence
 

@@ -1,9 +1,9 @@
 # FeelingPeckish — Product requirements
 
-Status: v0.3.0 released (2026-11-11): Well Fed running out in combat is
-noticed (section 3.1) and reminders due in combat wait for it to end (3.3).
-v0.2.0 added the settings window (sections 3.2, 3.3, 3.6 to 3.8). See section
-4.3 for in-game testing.
+Status: v1.0.0 (2026-12-13), the first CurseForge release: one message per
+falloff, also in combat (section 3.1), and `/peckish test` (3.6). v0.3.0
+noticed Well Fed running out in combat; v0.2.0 added the settings window
+(sections 3.2, 3.3, 3.6 to 3.8). See section 4.3 for in-game testing.
 
 ## 1. What it is
 
@@ -68,17 +68,24 @@ Non-goals
   silently going quiet.
 - **Running out in combat.** Whenever buffs can be read, remember when Well
   Fed runs out (its `expirationTime`), and set a timer for just after that
-  moment. Food can't be eaten in combat, so if buffs are hidden when that
-  time has passed, Well Fed is gone: print the falloff message then (the
-  usual suppression applies), but do not start the reminder series yet.
+  moment. If buffs are hidden when that time has passed, Well Fed is taken
+  to be gone, but nothing is printed yet: the player can't eat in combat, and
+  the message is owed at the next readable check. (Up to v0.3.0 a message
+  was printed here as well, so a fight that ended soon after gave two
+  messages in a row.)
 - **Combat ends** (`PLAYER_REGEN_ENABLED`): check buffs again. If they are
   still hidden, retry once a second up to 5 times, then wait for the next
-  aura change. At the first readable check after Well Fed ran out in combat:
-  - still no Well Fed, addon on and `remindersOn`: print
-    `Fight's over, still no Well Fed: <phrase>` (unless suppressed) and start
-    the reminder series from now. This message is not a reminder and does
-    not count toward `reminderCount`. With reminders off, print nothing.
+  aura change. At the first readable check after Well Fed ran out while
+  hidden:
+  - still no Well Fed and the addon is on: print
+    `Fight's over, no more Well Fed: <phrase>` (unless suppressed) and, with
+    `remindersOn`, start the reminder series from now. This is the falloff
+    message, not a reminder, and does not count toward `reminderCount`. If
+    the player is still in combat at that check (`InCombatLockdown()`), the
+    message is the plain `<phrase>` instead.
   - Well Fed is there after all: print nothing.
+- **One message per falloff.** Every falloff prints at most one falloff
+  message: either the plain one or the "Fight's over" one, never both.
 - If Well Fed disappears early in a fight (death, cancelled), the addon
   can't tell until combat ends; then it is a normal falloff: one message and
   the series starts from that moment.
@@ -143,8 +150,8 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
   e.g. `|cffffa500FeelingPeckish:|r <phrase>`.
 - Falloff: `FeelingPeckish: <phrase>`.
 - Reminder: `FeelingPeckish: Still peckish: <phrase>`.
-- After a falloff in combat (section 3.1):
-  `FeelingPeckish: Fight's over, still no Well Fed: <phrase>`.
+- Falloff while buffs were hidden in combat (section 3.1), printed when the
+  fight ends: `FeelingPeckish: Fight's over, no more Well Fed: <phrase>`.
 - All draw from the same 50-phrase pool (section 5), chosen at random, never
   the same phrase twice in a row (the picker remembers the last index and
   rerolls or skips it).
@@ -168,7 +175,8 @@ commit hash.
 | `/peckish on` | Enable, save | `FeelingPeckish: on. Snack alerts armed.` |
 | `/peckish off` | Disable, save, cancel any running reminder series | `FeelingPeckish: off. Starve in peace.` |
 | `/peckish` (empty or only spaces) | Open the settings window, or close it if it is open | None |
-| anything else | Nothing changes | `FeelingPeckish: <on or off>. Usage: /peckish opens settings, /peckish on, /peckish off` |
+| `/peckish test` | Nothing changes | A sample falloff message, `FeelingPeckish: <phrase>`, printed even when the addon is off or a quiet rule applies |
+| anything else | Nothing changes | `FeelingPeckish: <on or off>. /peckish opens settings. Also: /peckish on, /peckish off, /peckish test` |
 
 Arguments are trimmed and case-insensitive. If the settings window is open
 when `/peckish on` or `/peckish off` runs, its "Snack alerts on" box updates
@@ -237,7 +245,7 @@ Behaviour:
 
 | File | Role |
 |------|------|
-| `FeelingPeckish.toc` | Interface 16001, `## SavedVariables: FeelingPeckishDB`, loads the files below in order |
+| `FeelingPeckish.toc` | Interface 16001, `## SavedVariables: FeelingPeckishDB`, an addon-list icon from the game's own icons (`IconTexture`), loads the files below in order |
 | `src/Phrases.lua` | The 50 phrases and the no-repeat random picker. Pure; the random source is injectable for tests |
 | `src/Core.lua` | Pure logic. Settings defaults and normalisation, the quiet rules, the reminder-series decisions (arm on falloff; print, repeat or stop when a reminder is due), control greying, interval text and `/peckish` argument parsing. No WoW API calls |
 | `src/Options.lua` | Game code: the settings window. Builds it on first open, holds the draft, calls `ns.applySettings` on Accept. Loaded after `Core.lua`, before `Init.lua` |
@@ -260,7 +268,9 @@ globals with that prefix, such as the frame's close button.)
   `.release/`, and installs into
   `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\FeelingPeckish`.
 - Releases: push a `v*` tag; the Release workflow attaches the zip to a GitHub
-  release.
+  release. Once the `.toc` has `## X-Curse-Project-ID` and the repo has a
+  `CF_API_KEY` secret, the same run uploads the zip to CurseForge
+  (`docs/curseforge/README.md`).
 - Repo: github.com/ChrisMiho/FeelingPeckish (public, MIT).
 
 ### 4.3 What only a human can test in game
@@ -290,14 +300,23 @@ globals with that prefix, such as the frame's close button.)
 15. Untick "Send reminders": only the falloff message prints.
 16. `/reload`: all settings are kept. `/peckish off` with the window open
     unticks "Snack alerts on".
-17. Let Well Fed run out during a fight (check its time left first): the
-    falloff message prints in combat, within about a second of the buff
-    ending. When combat ends, `Fight's over, still no Well Fed:` prints, and
-    with defaults one reminder follows 60 s after that.
+17. Let Well Fed run out during a fight (check its time left first):
+    nothing prints during the fight. When combat ends, one
+    `Fight's over, no more Well Fed:` message prints, and with defaults one
+    reminder follows 60 s after that. No second message at the end of the
+    fight, however long or short the fight was.
 18. Lose Well Fed out of combat, then be in a fight when the 60 s reminder is
     due: no reminder during the fight; it prints as soon as combat ends.
 19. Die with Well Fed in a fight (quiet when dead off): one normal falloff
     message when combat ends, no "Fight's over" line.
+20. `/peckish test` prints one sample message, also with `/peckish off` and
+    while resting. `/peckish banana` prints the on/off state and the usage
+    line.
+21. The addon list (character select > AddOns) shows a bread icon next to
+    FeelingPeckish. A question mark or no icon is harmless; report it.
+22. With "Send reminders" unticked, let Well Fed run out during a fight: the
+    one `Fight's over` message still prints when combat ends, and no
+    reminder follows.
 
 ## 5. Phrases
 
@@ -366,6 +385,7 @@ Lua strings.
 | v0.2.0 | Settings window, quiet toggles, repeating reminders |
 | v0.2.1 | Fix: no Lua error when buffs are hidden ("secret") in combat |
 | v0.3.0 | Well Fed running out in combat is noticed: message in combat and again when it ends; reminders due in combat wait for it to end |
+| v1.0.0 | First CurseForge release. One message per falloff (no message mid-fight), `/peckish test`, addon-list icon |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.

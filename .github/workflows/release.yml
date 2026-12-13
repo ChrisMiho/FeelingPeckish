@@ -2,6 +2,10 @@ name: Release
 
 # Runs when a version tag such as v0.1.0 is pushed. The packager stamps the
 # version into the .toc, builds the zip and attaches it to a GitHub release.
+# It also uploads the zip to CurseForge once both of these exist (until then
+# the packager skips that step): "## X-Curse-Project-ID: <id>" in
+# FeelingPeckish.toc, and a repository secret named CF_API_KEY.
+# See docs/curseforge/README.md.
 on:
   push:
     tags:
@@ -21,3 +25,4 @@ jobs:
       - uses: BigWigsMods/packager@v2.6.1
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}

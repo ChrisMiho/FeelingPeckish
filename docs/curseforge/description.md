@@ -1,0 +1,66 @@
+![FeelingPeckish](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/banner.png)
+
+# FeelingPeckish
+
+**Your food buff ran out. Your addon has opinions.**
+
+FeelingPeckish watches your "Well Fed" buff. The moment it runs out, you get
+a silly line in your own chat frame. Still not eating a minute later? It nags
+you once more. That is the whole addon.
+
+> **FeelingPeckish:** Your stomach just rolled Need on everything.
+>
+> **FeelingPeckish:** Still peckish: The bread is calling. Answer the bread.
+
+## What it does
+
+- **Tells you when Well Fed runs out**, with one of 50 silly lines. You never
+  get the same line twice in a row.
+- **Reminds you if you have not eaten.** By default once, 60 seconds later.
+  You choose how often and how many times, or let it nag until you eat.
+- **Only you see it.** Messages go to your own chat frame. Nothing is ever
+  sent to say, party, raid, guild or any other channel.
+- **Knows when to be quiet.** No messages while you are dead, or while you
+  are resting in a city or an inn. Both are switches you can turn off.
+- **Stays out of your fights.** If the buff runs out mid-combat, it waits and
+  tells you once when the fight is over.
+- **Tiny.** One small settings window, no libraries, no minimap button.
+
+![A falloff message and a reminder in the chat frame](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/chat-falloff.png)
+
+![One message after a fight](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/chat-combat.png)
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `/peckish` | Open the settings window |
+| `/peckish on` | Turn the messages on |
+| `/peckish off` | Turn the messages off |
+| `/peckish test` | Print a sample message |
+
+## Settings
+
+Type `/peckish`. Nothing changes until you press Accept.
+
+![The settings window](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/settings.png)
+
+- Snack alerts on or off
+- Stay quiet while dead or a ghost
+- Stay quiet while resting in a city or an inn
+- Reminders: every 30 seconds to 10 minutes, 1 to 10 times, or until you eat
+
+Settings are saved for your whole account.
+
+## Good to know
+
+- Made for **World of Warcraft: Forever**.
+- **English game clients only** for now: the addon looks for a buff named
+  exactly "Well Fed".
+- The pictures on this page are illustrations, not game screenshots.
+
+## Help and feedback
+
+- [User guide](https://github.com/ChrisMiho/FeelingPeckish/blob/main/docs/GUIDE.md)
+- [Report a problem or suggest a phrase](https://github.com/ChrisMiho/FeelingPeckish/issues)
+- [Source code](https://github.com/ChrisMiho/FeelingPeckish) (MIT licence)

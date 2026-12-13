@@ -1,0 +1,23 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #1b1410; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #f4e9d8; overflow: hidden; }
+.scene { position: relative; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,165,0,.22), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(120,60,20,.55), transparent 60%),
+    linear-gradient(160deg, #2c1f16, #17110d); }
+.note { position: absolute; right: 14px; bottom: 10px; font-size: 12px; color: rgba(244,233,216,.45); }
+.caption { font-size: 22px; font-weight: 600; color: #ffd9a0; }
+.sub { font-size: 15px; color: rgba(244,233,216,.75); margin-top: 4px; }
+/* chat box */
+.chat { background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.12); border-radius: 6px;
+  padding: 12px 14px; font-family: "Arial Narrow", Arial, sans-serif; font-size: 19px; line-height: 1.45;
+  text-shadow: 1px 1px 0 #000; }
+.tabs { display: flex; gap: 4px; margin-bottom: -1px; padding-left: 8px; }
+.tab { font-family: "Arial Narrow", Arial, sans-serif; font-size: 14px; padding: 4px 14px; border-radius: 6px 6px 0 0;
+  background: rgba(0,0,0,.4); color: #9a8f80; border: 1px solid rgba(255,255,255,.1); border-bottom: none; }
+.tab.on { background: rgba(0,0,0,.6); color: #ffd100; }
+.sys { color: #ffff00; } .loot { color: #00aa00; } .say { color: #ffffff; } .dim { color: #b0a898; }
+.tag { color: #ffa500; } .msg { color: #ffffff; }
+.item { color: #ffffff; }
+.time { color: #8c8478; font-size: 14px; float: right; text-shadow: none; }

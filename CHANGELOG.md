@@ -5,6 +5,20 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+First release on CurseForge.
+
+- Fix: Well Fed running out during a fight no longer gives two messages. The
+  addon now stays quiet during the fight and prints one message when combat
+  ends ("Fight's over, no more Well Fed: ..."), then reminds you as usual.
+- That end-of-fight message now also prints when reminders are turned off.
+  Before, it was skipped.
+- New: `/peckish test` prints a sample message, so you can see what the
+  addon looks like without waiting for your food buff to run out.
+- The addon now has an icon in the game's addon list.
+- A user guide: see `docs/GUIDE.md` on GitHub.
+
 ## [0.3.0] - 2026-11-11
 
 - Well Fed running out during a fight is now noticed: the message prints

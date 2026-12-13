@@ -10,7 +10,9 @@ local pickPhrase = ns.Phrases.newPicker()
 local BUFF_NAME = "Well Fed" -- English clients only (PRD section 3.1)
 local PREFIX = "|cffffa500FeelingPeckish:|r "
 local REMINDER_PREFIX = "Still peckish: "
-local AFTER_COMBAT_PREFIX = "Fight's over, still no Well Fed: "
+-- Starts the one message for a Well Fed that ran out during a fight.
+local AFTER_COMBAT_PREFIX = "Fight's over, no more Well Fed: "
+local USAGE = "/peckish opens settings. Also: /peckish on, /peckish off, /peckish test"
 -- After combat ends, how many times (one second apart) to retry while buffs
 -- are still hidden, before waiting for the next aura change instead.
 local COMBAT_END_RETRIES = 5
@@ -178,7 +180,8 @@ local function checkAuras()
 		say(pickPhrase())
 	end
 	if result.afterCombat then
-		say(AFTER_COMBAT_PREFIX .. pickPhrase())
+		-- Buffs can become readable while the fight is still going.
+		say((InCombatLockdown() and "" or AFTER_COMBAT_PREFIX) .. pickPhrase())
 	end
 	if result.arm then
 		armSeries()
@@ -262,7 +265,10 @@ SlashCmdList.FEELINGPECKISH = function(msg)
 		if ns.Options then
 			ns.Options.SyncEnabled(enabled)
 		end
+	elseif command == "test" then
+		-- A sample message, whatever the settings say. Changes nothing.
+		say(pickPhrase())
 	else
-		say((isEnabled() and "on" or "off") .. ". Usage: /peckish opens settings, /peckish on, /peckish off")
+		say((isEnabled() and "on" or "off") .. ". " .. USAGE)
 	end
 end
