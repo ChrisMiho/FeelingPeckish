@@ -39,6 +39,8 @@ you once more. That is the whole addon.
 | `/peckish off` | Turn the messages off |
 | `/peckish test` | Print a sample message |
 
+`/peck` works too, for when you are too hungry to type the whole word.
+
 ## Settings
 
 Type `/peckish`. Nothing changes until you press Accept.

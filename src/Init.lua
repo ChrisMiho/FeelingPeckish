@@ -12,7 +12,7 @@ local PREFIX = "|cffffa500FeelingPeckish:|r "
 local REMINDER_PREFIX = "Still peckish: "
 -- Starts the one message for a Well Fed that ran out during a fight.
 local AFTER_COMBAT_PREFIX = "Fight's over, no more Well Fed: "
-local USAGE = "/peckish opens settings. Also: /peckish on, /peckish off, /peckish test"
+local USAGE = "/peckish (or /peck) opens settings. Also: /peckish on, /peckish off, /peckish test"
 -- After combat ends, how many times (one second apart) to retry while buffs
 -- are still hidden, before waiting for the next aura change instead.
 local COMBAT_END_RETRIES = 5
@@ -247,6 +247,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 end)
 
 SLASH_FEELINGPECKISH1 = "/peckish"
+SLASH_FEELINGPECKISH2 = "/peck" -- short form, same command
 SlashCmdList.FEELINGPECKISH = function(msg)
 	local command = Core.parseCommand(msg)
 	if command == "open" then

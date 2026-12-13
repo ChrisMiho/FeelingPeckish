@@ -19,7 +19,7 @@ pick your World of Warcraft: Forever install.
 3. Restart the game, or type `/reload` if it is already running.
 
 When you log in you will see one line in chat, such as
-`FeelingPeckish: loaded v1.0.0. Snack alerts are on. /peckish off to mute.`
+`FeelingPeckish: loaded v1.1.0. Snack alerts are on. /peckish off to mute.`
 That is how you know it is working.
 
 ## What you will see
@@ -43,6 +43,9 @@ Eating again stops the reminders at once.
 | `/peckish on` | Turns the messages on |
 | `/peckish off` | Turns the messages off, and drops any reminder that was waiting |
 | `/peckish test` | Prints a sample message. It changes nothing |
+
+In a hurry? `/peck` does the same as `/peckish`: `/peck`, `/peck on`,
+`/peck off`, `/peck test`.
 
 ## Settings
 

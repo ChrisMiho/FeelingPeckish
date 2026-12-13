@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+- New: `/peck` is a short form of `/peckish`. It takes the same words:
+  `/peck`, `/peck on`, `/peck off`, `/peck test`.
+
 ## [1.0.0] - 2026-12-13
 
 First release on CurseForge.

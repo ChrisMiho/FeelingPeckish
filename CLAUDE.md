@@ -6,7 +6,8 @@ player's own chat frame (never to a chat channel), then reminds them if they
 have not eaten again (by default once, 60 s later). `/peckish` opens a small
 settings window: quiet while dead or resting, and the reminder interval, count
 or "until I eat". `/peckish on` and `/peckish off` toggle the addon and
-`/peckish test` prints a sample message. Settings
+`/peckish test` prints a sample message. `/peck` is a short form of
+`/peckish`. Settings
 are saved in `FeelingPeckishDB`. One window, no other UI, no libraries.
 
 ## Spec

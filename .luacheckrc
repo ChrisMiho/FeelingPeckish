@@ -16,6 +16,7 @@ exclude_files = {
 globals = {
 	"SlashCmdList",
 	"SLASH_FEELINGPECKISH1",
+	"SLASH_FEELINGPECKISH2",
 	"FeelingPeckishDB",
 	"FeelingPeckishOptionsFrame", -- the settings window (src/Options.lua)
 }

@@ -8,7 +8,7 @@ no libraries.
 
 ![FeelingPeckish banner](docs/curseforge/images/banner.png)
 
-Status: v1.0.0. New here? Read the [user guide](docs/GUIDE.md). The design is
+Status: v1.1.0. New here? Read the [user guide](docs/GUIDE.md). The design is
 in [PRD.md](PRD.md).
 
 ## Commands
@@ -19,6 +19,8 @@ in [PRD.md](PRD.md).
 | `/peckish on` | Turn the messages on |
 | `/peckish off` | Turn the messages off |
 | `/peckish test` | Print a sample message |
+
+`/peck` is a short form: `/peck`, `/peck on`, `/peck off`, `/peck test`.
 
 The settings are saved per account in `FeelingPeckishDB`.
 

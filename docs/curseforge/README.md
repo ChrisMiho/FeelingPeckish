@@ -45,9 +45,10 @@ Steps only you can do, in order:
 3. Upload the pictures to the project's Images tab as well, so they show in
    the gallery.
 4. Upload the first file by hand: the zip from the
-   [v1.0.0 GitHub release](https://github.com/ChrisMiho/FeelingPeckish/releases/tag/v1.0.0).
+   [latest GitHub release](https://github.com/ChrisMiho/FeelingPeckish/releases/latest).
    Release type: Release. Game version: the one for World of Warcraft:
-   Forever. Paste the 1.0.0 section of `CHANGELOG.md` as the changelog.
+   Forever. Paste the 1.0.0 and later sections of `CHANGELOG.md` as the
+   changelog.
 5. Submit for review. New projects and first files wait for a moderator.
 
 ### Automatic uploads for later releases

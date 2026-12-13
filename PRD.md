@@ -1,6 +1,7 @@
 # FeelingPeckish — Product requirements
 
-Status: v1.0.0 (2026-12-13), the first CurseForge release: one message per
+Status: v1.1.0 (2026-12-13) adds the short command `/peck` (section 3.6).
+v1.0.0, the first CurseForge release: one message per
 falloff, also in combat (section 3.1), and `/peckish test` (3.6). v0.3.0
 noticed Well Fed running out in combat; v0.2.0 added the settings window
 (sections 3.2, 3.3, 3.6 to 3.8). See section 4.3 for in-game testing.
@@ -176,8 +177,10 @@ commit hash.
 | `/peckish off` | Disable, save, cancel any running reminder series | `FeelingPeckish: off. Starve in peace.` |
 | `/peckish` (empty or only spaces) | Open the settings window, or close it if it is open | None |
 | `/peckish test` | Nothing changes | A sample falloff message, `FeelingPeckish: <phrase>`, printed even when the addon is off or a quiet rule applies |
-| anything else | Nothing changes | `FeelingPeckish: <on or off>. /peckish opens settings. Also: /peckish on, /peckish off, /peckish test` |
+| anything else | Nothing changes | `FeelingPeckish: <on or off>. /peckish (or /peck) opens settings. Also: /peckish on, /peckish off, /peckish test` |
 
+`/peck` is a short form of `/peckish` and takes the same arguments
+(`/peck`, `/peck on`, `/peck off`, `/peck test`).
 Arguments are trimmed and case-insensitive. If the settings window is open
 when `/peckish on` or `/peckish off` runs, its "Snack alerts on" box updates
 to match.
@@ -256,8 +259,8 @@ Load order in the `.toc`: `Phrases`, `Core`, `Options`, `Init`.
 
 Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`)
 and shares through `ns`. No globals except `FeelingPeckishDB`, the
-`SLASH_FEELINGPECKISH1` / `SlashCmdList.FEELINGPECKISH` pair the slash
-command needs, and the settings window's frame name
+`SLASH_FEELINGPECKISH1`, `SLASH_FEELINGPECKISH2` and
+`SlashCmdList.FEELINGPECKISH` globals the slash command needs, and the settings window's frame name
 `FeelingPeckishOptionsFrame`. (Named Blizzard templates also create child
 globals with that prefix, such as the frame's close button.)
 
@@ -317,6 +320,8 @@ globals with that prefix, such as the frame's close button.)
 22. With "Send reminders" unticked, let Well Fed run out during a fight: the
     one `Fight's over` message still prints when combat ends, and no
     reminder follows.
+23. `/peck` opens the settings window, and `/peck test`, `/peck off` and
+    `/peck on` behave exactly like their `/peckish` forms.
 
 ## 5. Phrases
 
@@ -386,6 +391,7 @@ Lua strings.
 | v0.2.1 | Fix: no Lua error when buffs are hidden ("secret") in combat |
 | v0.3.0 | Well Fed running out in combat is noticed: message in combat and again when it ends; reminders due in combat wait for it to end |
 | v1.0.0 | First CurseForge release. One message per falloff (no message mid-fight), `/peckish test`, addon-list icon |
+| v1.1.0 | `/peck` as a short form of `/peckish` |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.
