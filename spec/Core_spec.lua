@@ -400,6 +400,15 @@ describe("Core", function()
 			assert.is_true(out.quietWhenDead); assert.is_true(out.quietWhenResting)
 			assert.is_true(out.remindersOn); assert.is_false(out.remindUntilFed)
 			assert.equal(60, out.reminderInterval); assert.equal(1, out.reminderCount)
+			assert.is_true(out.minimapButton); assert.equal(215, out.minimapAngle)
+		end)
+
+		it("keeps a hidden minimap button and a valid angle, and fixes a bad angle", function()
+			local out = Core.normalizeSettings({ minimapButton = false, minimapAngle = 90.4 })
+			assert.is_false(out.minimapButton); assert.equal(90, out.minimapAngle)
+			assert.equal(359, Core.normalizeSettings({ minimapAngle = 400 }).minimapAngle)
+			assert.equal(0, Core.normalizeSettings({ minimapAngle = -20 }).minimapAngle)
+			assert.equal(215, Core.normalizeSettings({ minimapAngle = "left" }).minimapAngle)
 		end)
 
 		it("clamps and rounds numbers", function()
@@ -486,6 +495,37 @@ describe("Core", function()
 			Core.reminderDue(s, state(), settings({ reminderCount = 5 }))
 			Core.reminderDue(s, state(), settings({ reminderCount = 5 }))
 			assert.same({ print = true, again = false }, Core.reminderDue(s, state(), settings({ reminderCount = 1 })))
+		end)
+	end)
+
+	describe("minimap button position", function()
+		local function near(expected, actual)
+			assert.is_true(math.abs(expected - actual) < 1e-9, expected .. " vs " .. actual)
+		end
+
+		it("puts the button on a circle, counter-clockwise from east", function()
+			local x, y = Core.minimapOffset(0, 80)
+			near(80, x); near(0, y)
+			x, y = Core.minimapOffset(90, 80)
+			near(0, x); near(80, y)
+			x, y = Core.minimapOffset(180, 80)
+			near(-80, x); near(0, y)
+			x, y = Core.minimapOffset(270, 80)
+			near(0, x); near(-80, y)
+		end)
+
+		it("reads the angle of a point around the centre, from 0 up to 360", function()
+			near(0, Core.minimapAngle(10, 0))
+			near(90, Core.minimapAngle(0, 5))
+			near(180, Core.minimapAngle(-3, 0))
+			near(270, Core.minimapAngle(0, -7))
+			near(225, Core.minimapAngle(-1, -1))
+		end)
+
+		it("round-trips: dragging to where the button is keeps its angle", function()
+			for _, angle in ipairs({ 0, 33, 215, 359 }) do
+				near(angle, Core.minimapAngle(Core.minimapOffset(angle, 80)))
+			end
 		end)
 	end)
 

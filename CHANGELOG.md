@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+- New: a minimap button (a roast turkey). Click it to open the settings
+  window; drag it to move it around the minimap. Don't want it? Untick
+  "Show the minimap button" in the settings.
+- The addon-list icon is now the same turkey.
+
 ## [1.1.0] - 2026-12-13
 
 - New: `/peck` is a short form of `/peckish`. It takes the same words:

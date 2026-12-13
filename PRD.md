@@ -1,6 +1,7 @@
 # FeelingPeckish — Product requirements
 
-Status: v1.1.0 (2026-12-13) adds the short command `/peck` (section 3.6).
+Status: v1.2.0 (2026-12-13) adds a minimap button (section 3.9).
+v1.1.0 added the short command `/peck` (section 3.6).
 v1.0.0, the first CurseForge release: one message per
 falloff, also in combat (section 3.1), and `/peckish test` (3.6). v0.3.0
 noticed Well Fed running out in combat; v0.2.0 added the settings window
@@ -24,8 +25,9 @@ Goals
 - Remind the player if they still have not eaten. By default: once, 60
   seconds later. The player can change the interval and the count, or repeat
   until they eat.
-- Stay out of the way: one small settings window and nothing else, no messages
-  when it would be silly or annoying.
+- Stay out of the way: one small settings window, a minimap button that
+  opens it (and can be hidden), and nothing else. No messages when it would
+  be silly or annoying.
 - Every rule that decides when the addon speaks is a toggle or slider in that
   window. The defaults behave exactly like v0.1.0.
 - Settings, including the on/off switch, survive `/reload` and logout.
@@ -35,8 +37,9 @@ Non-goals
   whisper. Messages go only to the player's own chat frame. Addons cannot
   auto-post to say or yell outside instances anyway, and the joke is for the
   player, not their neighbours.
-- A minimap button, an Interface options entry, profiles, or any window other
-  than the one settings window.
+- An Interface options entry, profiles, or any window other than the one
+  settings window. (The minimap button of section 3.9 only opens that
+  window.)
 - Editing the phrases or changing the message colour.
 - Libraries or dependencies (no Ace, no LibStub).
 - Telling the player which food to eat, or tracking other buffs.
@@ -198,6 +201,8 @@ SavedVariables: `FeelingPeckishDB`. Defaults reproduce v0.1.0.
 | `reminderInterval` | number (seconds) | `60` | 30 to 600, multiple of 30 |
 | `reminderCount` | number | `1` | 1 to 10, whole number |
 | `remindUntilFed` | boolean | `false` | |
+| `minimapButton` | boolean | `true` | |
+| `minimapAngle` | number (degrees) | `215` | 0 to 359, whole number |
 
 On `ADDON_LOADED` for this addon every field is normalised:
 
@@ -208,7 +213,8 @@ On `ADDON_LOADED` for this addon every field is normalised:
 - Unknown extra keys are left alone.
 
 Settings change only when the player presses Accept (section 3.8) or runs
-`/peckish on` or `/peckish off`.
+`/peckish on` or `/peckish off`. The one exception is `minimapAngle`, which
+changes as the player drags the minimap button (section 3.9).
 
 ### 3.8 Settings window
 
@@ -228,12 +234,16 @@ libraries), on first open. Top to bottom:
     the "How many" slider is greyed out and disabled.
   - When "Send reminders" is unticked, both sliders and the "until I eat" box
     are greyed out and disabled.
+- Header **Minimap**: tick box **Show the minimap button**
+  (`minimapButton`).
 - Buttons **Accept** and **Close**, bottom right.
 
 Behaviour:
 
 - Opening loads the saved settings into the controls. Edits are a draft.
-  Nothing changes until **Accept**.
+  Nothing changes until **Accept**. The draft holds only the settings the
+  window has a control for, so Accept never undoes a drag of the minimap
+  button made while the window was open.
 - **Accept** saves the draft to `FeelingPeckishDB`, applies it and closes the
   window. Series rules are in section 3.3.
 - **Close**, the close box and Escape (the frame is in `UISpecialFrames`)
@@ -241,6 +251,31 @@ Behaviour:
 - It looks like a standard game dialog, is movable by dragging and is
   clamped to the screen. Its position is not saved.
 - It can be opened in combat: it uses only plain frames and no protected API.
+
+### 3.9 Minimap button
+
+For players who would rather click than type a command.
+
+- A small round button on the edge of the minimap, in the usual minimap
+  button style, showing the game's own roast turkey icon
+  (`Interface\Icons\INV_Thanksgiving_Turkey`, the Slow-Roasted Turkey).
+  Built plain: game textures only, no library.
+- **Click** (left or right): opens the settings window, or closes it if it
+  is open. Exactly what `/peckish` does.
+- **Drag** (left button): the button follows the cursor around the edge of
+  the minimap. Its place is `minimapAngle`, saved as it moves, so it is kept
+  across `/reload` and logout. Default: lower left (215 degrees, counted
+  counter-clockwise from east). The edge is taken to be a circle of the
+  minimap's half width plus 5; square minimaps from other addons are not
+  catered for.
+- **Tooltip**: "FeelingPeckish", "Click to open the settings.", "Drag to
+  move this button."
+- Shown by default. **Show the minimap button** in the settings window
+  hides or shows it on Accept. When hidden, `/peckish` still opens the
+  window, so the tick box can always be reached.
+- It is shown even when the addon is off (`enabled == false`): it is the
+  way to turn it back on.
+- Created at `PLAYER_LOGIN`, and only if it is to be shown.
 
 ## 4. Engineering
 
@@ -252,10 +287,12 @@ Behaviour:
 | `src/Phrases.lua` | The 50 phrases and the no-repeat random picker. Pure; the random source is injectable for tests |
 | `src/Core.lua` | Pure logic. Settings defaults and normalisation, the quiet rules, the reminder-series decisions (arm on falloff; print, repeat or stop when a reminder is due), control greying, interval text and `/peckish` argument parsing. No WoW API calls |
 | `src/Options.lua` | Game code: the settings window. Builds it on first open, holds the draft, calls `ns.applySettings` on Accept. Loaded after `Core.lua`, before `Init.lua` |
+| `src/MinimapButton.lua` | Game code: the minimap button. Loaded after `Options.lua`, before `Init.lua`. The position maths (`minimapOffset`, `minimapAngle`) is in `Core.lua` |
 | `src/Init.lua` | Thin glue: event frame, `ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEAVING_WORLD`, `UNIT_AURA`, `C_Timer`, slash command, SavedVariables, printing |
 | `spec/` | busted tests for `Phrases` and `Core` |
 
-Load order in the `.toc`: `Phrases`, `Core`, `Options`, `Init`.
+Load order in the `.toc`: `Phrases`, `Core`, `Options`, `MinimapButton`,
+`Init`.
 
 Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`)
 and shares through `ns`. No globals except `FeelingPeckishDB`, the
@@ -315,13 +352,26 @@ globals with that prefix, such as the frame's close button.)
 20. `/peckish test` prints one sample message, also with `/peckish off` and
     while resting. `/peckish banana` prints the on/off state and the usage
     line.
-21. The addon list (character select > AddOns) shows a bread icon next to
-    FeelingPeckish. A question mark or no icon is harmless; report it.
+21. The addon list (character select > AddOns) shows a roast turkey icon
+    next to FeelingPeckish. A question mark or no icon is harmless; report
+    it.
 22. With "Send reminders" unticked, let Well Fed run out during a fight: the
     one `Fight's over` message still prints when combat ends, and no
     reminder follows.
 23. `/peck` opens the settings window, and `/peck test`, `/peck off` and
     `/peck on` behave exactly like their `/peckish` forms.
+24. A round button with a roast turkey sits at the lower left of the
+    minimap. Hovering shows the three-line tooltip. A click opens the
+    settings window and another click closes it.
+25. Drag the button: it slides around the minimap's edge and stays where
+    you let go. `/reload`: it is still there. Dragging does not open the
+    window.
+26. Open the window, drag the button somewhere else, press Accept: the
+    button stays where you dragged it.
+27. Untick "Show the minimap button", Accept: the button disappears, and is
+    still gone after `/reload`. `/peckish`, tick it, Accept: it is back in
+    the same place.
+28. `/peckish off`: the button stays, and still opens the window.
 
 ## 5. Phrases
 
@@ -392,6 +442,7 @@ Lua strings.
 | v0.3.0 | Well Fed running out in combat is noticed: message in combat and again when it ends; reminders due in combat wait for it to end |
 | v1.0.0 | First CurseForge release. One message per falloff (no message mid-fight), `/peckish test`, addon-list icon |
 | v1.1.0 | `/peck` as a short form of `/peckish` |
+| v1.2.0 | Minimap button that opens the settings window |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.

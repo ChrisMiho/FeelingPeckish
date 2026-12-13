@@ -4,7 +4,7 @@ body, .scene { width: 960px; height: 540px; }
 .head { position: absolute; left: 44px; top: 150px; width: 400px; }
 .head .cmd { display: inline-block; margin-top: 18px; font-family: Consolas, monospace; font-size: 22px; color: #ffa500;
   background: rgba(0,0,0,.45); padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); }
-.win { position: absolute; right: 90px; top: 38px; width: 360px; height: 456px; border-radius: 6px;
+.win { position: absolute; right: 90px; top: 24px; width: 360px; height: 492px; border-radius: 6px;
   background: #15120f; border: 2px solid #8b7a5a; box-shadow: 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 1px #000;
   font-family: "Arial Narrow", Arial, sans-serif; font-size: 16px; color: #fff; text-shadow: 1px 1px 0 #000; }
 .bar { height: 28px; background: linear-gradient(#3a2f24, #231c15); border-bottom: 2px solid #8b7a5a; border-radius: 4px 4px 0 0;
@@ -28,7 +28,8 @@ body, .scene { width: 960px; height: 540px; }
 <div class="scene">
   <div class="head"><div class="caption">One small settings window</div>
     <div class="sub">Stay quiet while dead or in town. Pick how often and how many times it reminds you, or have it nag until you eat.</div>
-    <div class="cmd">/peckish</div></div>
+    <div class="cmd">/peckish</div>
+    <div class="sub" style="margin-top:12px">or click the turkey on your minimap</div></div>
   <div class="win">
     <div class="bar">FeelingPeckish</div><div class="x">×</div>
     <div class="in">
@@ -41,6 +42,8 @@ body, .scene { width: 960px; height: 540px; }
       <div class="s">Every &nbsp;1 min 30 s<div class="track"><div class="thumb" style="left:28px"></div></div></div>
       <div class="s off">How many &nbsp;3<div class="track"><div class="thumb" style="left:60px"></div></div></div>
       <div class="c" style="margin-top:20px"><div class="b">✓</div>Keep reminding until I eat</div>
+      <div class="h">Minimap</div>
+      <div class="c"><div class="b">✓</div>Show the minimap button</div>
       <div class="btns"><div class="btn">Accept</div><div class="btn">Close</div></div>
     </div>
   </div>

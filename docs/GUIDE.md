@@ -19,7 +19,7 @@ pick your World of Warcraft: Forever install.
 3. Restart the game, or type `/reload` if it is already running.
 
 When you log in you will see one line in chat, such as
-`FeelingPeckish: loaded v1.1.0. Snack alerts are on. /peckish off to mute.`
+`FeelingPeckish: loaded v1.2.0. Snack alerts are on. /peckish off to mute.`
 That is how you know it is working.
 
 ## What you will see
@@ -47,9 +47,19 @@ Eating again stops the reminders at once.
 In a hurry? `/peck` does the same as `/peckish`: `/peck`, `/peck on`,
 `/peck off`, `/peck test`.
 
+## The minimap button
+
+Prefer clicking to typing? Look for the little roast turkey on the edge of
+your minimap, at the lower left.
+
+- **Click** it to open the settings window. Click again to close it.
+- **Drag** it to slide it around the minimap. It stays where you leave it.
+- Do not want it? Untick "Show the minimap button" in the settings. You can
+  always get the window back with `/peckish`.
+
 ## Settings
 
-Type `/peckish` to open the window. Nothing changes until you press
+Click the minimap button or type `/peckish` to open the window. Nothing changes until you press
 **Accept**. **Close**, the ✕ and Escape throw your changes away.
 
 ![The settings window](curseforge/images/settings.png)
@@ -63,6 +73,7 @@ Type `/peckish` to open the window. Nothing changes until you press
 | Every | 1 min | The time between reminders, from 30 seconds to 10 minutes |
 | How many | 1 | How many reminders you get, from 1 to 10 |
 | Keep reminding until I eat | Off | Ignore "How many" and keep going until you have Well Fed again |
+| Show the minimap button | On | Show or hide the turkey button on the minimap |
 
 Settings are saved for your whole account and survive `/reload` and logging
 out.
@@ -93,6 +104,9 @@ exactly "Well Fed".
 The addon did not load. Check the folder is
 `Interface\AddOns\FeelingPeckish` with `FeelingPeckish.toc` directly inside,
 and that it is ticked in the AddOns list on the character screen.
+
+**I hid the minimap button and want it back.**
+Type `/peckish`, tick "Show the minimap button" and press Accept.
 
 **It is too chatty.**
 Open `/peckish` and untick "Send reminders", or lower "How many".

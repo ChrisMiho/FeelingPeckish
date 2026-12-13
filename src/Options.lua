@@ -12,11 +12,11 @@ local Options = {}
 ns.Options = Options
 
 local FRAME_NAME = "FeelingPeckishOptionsFrame"
-local WIDTH, HEIGHT = 300, 380
+local WIDTH, HEIGHT = 300, 410
 local SLIDER_X, SLIDER_WIDTH = 30, 240
 
 local frame -- built on the first Toggle()
-local draft -- the settings being edited; rebuilt on every OnShow
+local draft -- the settings being edited (one per control); rebuilt on every OnShow
 local controls = {} -- setting key -> { set = fn(value), enable = fn(on) }
 
 local function setLabelEnabled(label, on)
@@ -131,11 +131,11 @@ end
 
 local function onShow()
 	local settings = ns.getSettings()
+	-- Only the settings this window edits: Accept must not put back an old
+	-- value of one that changed meanwhile (the minimap button's place).
 	draft = {}
-	for key in pairs(Core.DEFAULTS) do
-		draft[key] = settings[key]
-	end
 	for key, control in pairs(controls) do
+		draft[key] = settings[key]
 		control.set(draft[key])
 	end
 	refreshStates()
@@ -171,6 +171,8 @@ local function build()
 	addSlider("reminderInterval", "Every", Core.formatInterval, -192)
 	addSlider("reminderCount", "How many", tostring, -240)
 	addCheck("remindUntilFed", "Keep reminding until I eat", 22, -288)
+	addHeader("Minimap", -322)
+	addCheck("minimapButton", "Show the minimap button", 22, -338)
 
 	local close = addButton("Close", "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -12, 12, function()
 		frame:Hide()

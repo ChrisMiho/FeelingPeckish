@@ -137,17 +137,22 @@ local function armSeries()
 	scheduleReminder()
 end
 
--- Copy every setting from a draft into FeelingPeckishDB. A pending reminder
--- keeps its timer; later reminders read the new settings.
+-- Copy every setting the draft holds into FeelingPeckishDB (the window's
+-- draft leaves out what it does not edit, such as the minimap button's
+-- place). A pending reminder keeps its timer; later reminders read the new
+-- settings.
 function ns.applySettings(draft)
 	local db = ns.getSettings()
 	for key in pairs(Core.DEFAULTS) do
-		db[key] = draft[key]
+		if draft[key] ~= nil then
+			db[key] = draft[key]
+		end
 	end
 	Core.normalizeSettings(db)
 	if not Core.keepsSeries(db) then
 		cancelSeries()
 	end
+	ns.MinimapButton.Refresh()
 end
 
 local auraCheckQueued = false
@@ -227,6 +232,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 		end
 	elseif event == "PLAYER_LOGIN" then
 		-- Once per login or /reload, not on every loading screen.
+		ns.MinimapButton.Refresh()
 		say(loadedMessage())
 	elseif event == "PLAYER_LEAVING_WORLD" then
 		-- Loading screen: forget the state so it can't look like a falloff.

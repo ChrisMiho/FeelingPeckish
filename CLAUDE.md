@@ -8,7 +8,8 @@ settings window: quiet while dead or resting, and the reminder interval, count
 or "until I eat". `/peckish on` and `/peckish off` toggle the addon and
 `/peckish test` prints a sample message. `/peck` is a short form of
 `/peckish`. Settings
-are saved in `FeelingPeckishDB`. One window, no other UI, no libraries.
+are saved in `FeelingPeckishDB`. A minimap button (a turkey) also opens that
+window. One window, one minimap button, no other UI, no libraries.
 
 ## Spec
 
@@ -40,6 +41,7 @@ builds fine (the version is then `<tag>-<n>-g<hash>`).
 | `src/Phrases.lua` | The silly phrases and the picker (pure) |
 | `src/Core.lua` | Pure decisions: settings defaults and normalisation, when to announce, the reminder series, command parsing, window greying rules |
 | `src/Options.lua` | The settings window (game code): draft until Accept, calls `ns.getSettings` / `ns.applySettings` |
+| `src/MinimapButton.lua` | The minimap button (game code): click opens the window, drag moves it. Position maths is in `Core.lua` |
 | `src/Init.lua` | WoW glue: events, the reminder timer, slash command, SavedVariables |
 | `spec/` | busted tests, one `<Module>_spec.lua` per module |
 | `scripts/` | Developer scripts (not shipped) |
@@ -53,7 +55,8 @@ builds fine (the version is then `<tag>-<n>-g<hash>`).
 - **Keep pure logic separate from game code.** Phrases, buff-state and settings
   decisions go in modules that call no WoW API and get busted tests. Code that
   touches frames, events, timers, chat output or the WoW API stays in
-  `src/Init.lua` (or `src/Options.lua` for the settings window).
+  `src/Init.lua` (or `src/Options.lua` for the settings window and
+  `src/MinimapButton.lua` for the minimap button).
 - **Test pure modules through `LoadAddonFile`** (from `spec/helper.lua`), which
   loads a file the way the game does: `LoadAddonFile("src/Phrases.lua").Phrases`.
 - **Declare every WoW API you use** in `read_globals` in `.luacheckrc`, and every
@@ -84,6 +87,8 @@ list; for example:
 - Let Well Fed run out mid-fight: nothing during the fight, one "Fight's
   over" message when combat ends.
 - `/reload` (or log out and in): all settings are kept.
+- The turkey button on the minimap opens the window on a click and moves
+  when dragged; its place survives `/reload`.
 
 ## Changes and releases
 

@@ -24,7 +24,9 @@ you once more. That is the whole addon.
   are resting in a city or an inn. Both are switches you can turn off.
 - **Stays out of your fights.** If the buff runs out mid-combat, it waits and
   tells you once when the fight is over.
-- **Tiny.** One small settings window, no libraries, no minimap button.
+- **Click or type.** A little turkey on your minimap opens the settings, or
+  type `/peckish`. You can hide the button if your minimap is full.
+- **Tiny.** One small settings window and no libraries.
 
 ![A falloff message and a reminder in the chat frame](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/chat-falloff.png)
 
@@ -43,7 +45,8 @@ you once more. That is the whole addon.
 
 ## Settings
 
-Type `/peckish`. Nothing changes until you press Accept.
+Click the turkey on your minimap, or type `/peckish`. Nothing changes until
+you press Accept.
 
 ![The settings window](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/settings.png)
 
@@ -51,6 +54,7 @@ Type `/peckish`. Nothing changes until you press Accept.
 - Stay quiet while dead or a ghost
 - Stay quiet while resting in a city or an inn
 - Reminders: every 30 seconds to 10 minutes, 1 to 10 times, or until you eat
+- Show or hide the minimap button
 
 Settings are saved for your whole account.
 

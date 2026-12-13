@@ -16,13 +16,17 @@ Core.DEFAULTS = {
 	reminderInterval = 60, -- seconds between reminders
 	reminderCount = 1,
 	remindUntilFed = false,
+	minimapButton = true, -- show the button on the minimap
+	minimapAngle = 215, -- where it sits: degrees, 0 = east, counter-clockwise
 }
 
 -- Range and step for each numeric setting. The settings window builds its
--- sliders from these. Callers must not mutate this table.
+-- sliders from these (minimapAngle has no slider: it is set by dragging the
+-- button). Callers must not mutate this table.
 Core.NUMBER_SPECS = {
 	reminderInterval = { min = 30, max = 600, step = 30 },
 	reminderCount = { min = 1, max = 10, step = 1 },
+	minimapAngle = { min = 0, max = 359, step = 1 },
 }
 
 -- Clamp value into spec's range and round it to the nearest step counted
@@ -230,6 +234,19 @@ function Core.reminderDue(series, state, settings)
 		print = Core.canSpeak(state, settings) and true or false,
 		again = settings.remindUntilFed or series.due < settings.reminderCount,
 	}
+end
+
+-- Where the minimap button's centre goes, as x, y from the minimap's centre:
+-- on a circle of the given radius, angle degrees counter-clockwise from east.
+function Core.minimapOffset(angle, radius)
+	local a = math.rad(angle)
+	return math.cos(a) * radius, math.sin(a) * radius
+end
+
+-- The angle (0 up to 360, same convention) of a point dx, dy away from the
+-- minimap's centre: where the button goes when dragged to that point.
+function Core.minimapAngle(dx, dy)
+	return math.deg(math.atan2(dy, dx)) % 360
 end
 
 -- "30 s", "1 min", "2 min 30 s".

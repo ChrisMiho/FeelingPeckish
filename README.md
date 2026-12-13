@@ -4,11 +4,11 @@ A World of Warcraft: Forever addon that notices when your "Well Fed" food buff
 runs out and prints a silly message in your own chat frame, plus one reminder
 60 seconds later if you still have not eaten (configurable). Only you see the
 messages; nothing is ever sent to a chat channel. One small settings window,
-no libraries.
+a minimap button to open it, no libraries.
 
 ![FeelingPeckish banner](docs/curseforge/images/banner.png)
 
-Status: v1.1.0. New here? Read the [user guide](docs/GUIDE.md). The design is
+Status: v1.2.0. New here? Read the [user guide](docs/GUIDE.md). The design is
 in [PRD.md](PRD.md).
 
 ## Commands
@@ -21,6 +21,7 @@ in [PRD.md](PRD.md).
 | `/peckish test` | Print a sample message |
 
 `/peck` is a short form: `/peck`, `/peck on`, `/peck off`, `/peck test`.
+The turkey button on the minimap opens the same settings window.
 
 The settings are saved per account in `FeelingPeckishDB`.
 

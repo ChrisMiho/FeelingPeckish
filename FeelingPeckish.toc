@@ -4,7 +4,7 @@
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## Category: Miscellaneous
-## IconTexture: Interface\Icons\INV_Misc_Food_15
+## IconTexture: Interface\Icons\INV_Thanksgiving_Turkey
 ## X-License: MIT
 ## X-Website: https://github.com/ChrisMiho/FeelingPeckish
 ## SavedVariables: FeelingPeckishDB
@@ -12,4 +12,5 @@
 src\Phrases.lua
 src\Core.lua
 src\Options.lua
+src\MinimapButton.lua
 src\Init.lua
