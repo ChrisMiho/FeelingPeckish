@@ -1,7 +1,7 @@
 # FeelingPeckish — Product requirements
 
-Status: v1.2.1 (2026-12-13) lets button-bar addons collect the minimap
-button (section 3.9). v1.2.0 added that button.
+Status: v1.2.2 (2026-12-13). v1.2.1 and v1.2.2 make the minimap button
+work with button-bar addons (section 3.9). v1.2.0 added that button.
 v1.1.0 added the short command `/peck` (section 3.6).
 v1.0.0, the first CurseForge release: one message per
 falloff, also in combat (section 3.1), and `/peckish test` (3.6). v0.3.0
@@ -458,6 +458,7 @@ Lua strings.
 | v1.1.0 | `/peck` as a short form of `/peckish` |
 | v1.2.0 | Minimap button that opens the settings window |
 | v1.2.1 | Fix: the minimap button has a name, so button-bar addons collect it |
+| v1.2.2 | Fix: no "Drag to move" tooltip line while a button-bar addon holds the button |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.

@@ -19,7 +19,7 @@ pick your World of Warcraft: Forever install.
 3. Restart the game, or type `/reload` if it is already running.
 
 When you log in you will see one line in chat, such as
-`FeelingPeckish: loaded v1.2.1. Snack alerts are on. /peckish off to mute.`
+`FeelingPeckish: loaded v1.2.2. Snack alerts are on. /peckish off to mute.`
 That is how you know it is working.
 
 ## What you will see
