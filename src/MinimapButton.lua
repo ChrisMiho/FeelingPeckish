@@ -11,6 +11,10 @@ local MinimapButton = {}
 ns.MinimapButton = MinimapButton
 
 local ICON = "Interface\\Icons\\INV_Thanksgiving_Turkey" -- Slow-Roasted Turkey
+-- A global name, and one with "MinimapButton" in it, is how addons that
+-- gather minimap buttons into a bar (MinimapButtonButton and the like) find
+-- a button; they skip frames without a name.
+local FRAME_NAME = "FeelingPeckishMinimapButton"
 local EDGE_GAP = 5 -- how far outside the minimap's edge the button's centre sits
 
 local button -- built the first time it is shown
@@ -41,7 +45,7 @@ local function showTooltip(self)
 end
 
 local function build()
-	button = CreateFrame("Button", nil, Minimap)
+	button = CreateFrame("Button", FRAME_NAME, Minimap)
 	button:SetSize(31, 31)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel(8)
@@ -57,6 +61,7 @@ local function build()
 	icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- trim the icon's square border
 	icon:SetSize(17, 17)
 	icon:SetPoint("TOPLEFT", 7, -6)
+	button.icon = icon -- where button-bar and skinning addons look for it
 
 	local border = button:CreateTexture(nil, "OVERLAY")
 	border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")

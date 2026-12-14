@@ -5,6 +5,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-13
+
+- Fix: addons that gather minimap buttons into a bar (such as
+  MinimapButtonButton) now pick up the turkey button too. Before, it stayed
+  on the minimap.
+
 ## [1.2.0] - 2026-12-13
 
 - New: a minimap button (a roast turkey). Click it to open the settings

@@ -2,7 +2,7 @@
 
 # FeelingPeckish
 
-**Your food buff ran out. Your addon has opinions.**
+**A silly little reminder to eat when your food buff runs out.**
 
 FeelingPeckish watches your "Well Fed" buff. The moment it runs out, you get
 a silly line in your own chat frame. Still not eating a minute later? It nags
@@ -31,6 +31,18 @@ you once more. That is the whole addon.
 ![A falloff message and a reminder in the chat frame](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/chat-falloff.png)
 
 ![One message after a fight](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/chat-combat.png)
+
+## In the game
+
+Straight from the chat frame:
+
+![A real falloff message](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/shot-falloff.png)
+
+![A real reminder](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/shot-reminder.png)
+
+And the button on the minimap:
+
+![The turkey button on the minimap](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/shot-minimap.png)
 
 ## Commands
 
@@ -63,7 +75,8 @@ Settings are saved for your whole account.
 - Made for **World of Warcraft: Forever**.
 - **English game clients only** for now: the addon looks for a buff named
   exactly "Well Fed".
-- The pictures on this page are illustrations, not game screenshots.
+- The pictures under "In the game" are real screenshots. The others are
+  illustrations.
 
 ## Help and feedback
 

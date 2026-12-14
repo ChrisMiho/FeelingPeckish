@@ -1,6 +1,7 @@
 # FeelingPeckish — Product requirements
 
-Status: v1.2.0 (2026-12-13) adds a minimap button (section 3.9).
+Status: v1.2.1 (2026-12-13) lets button-bar addons collect the minimap
+button (section 3.9). v1.2.0 added that button.
 v1.1.0 added the short command `/peck` (section 3.6).
 v1.0.0, the first CurseForge release: one message per
 falloff, also in combat (section 3.1), and `/peckish test` (3.6). v0.3.0
@@ -276,6 +277,13 @@ For players who would rather click than type a command.
 - It is shown even when the addon is off (`enabled == false`): it is the
   way to turn it back on.
 - Created at `PLAYER_LOGIN`, and only if it is to be shown.
+- **Button-bar addons.** The frame has the global name
+  `FeelingPeckishMinimapButton` and its icon texture is in `button.icon`, so
+  addons that gather minimap buttons into a bar or bag (for example
+  MinimapButtonButton, which collects named children of the minimap whose
+  name contains `MinimapButton`) pick it up like any other. Once such an
+  addon has taken the button, where it sits and whether it can be dragged
+  are that addon's business; a click still opens the settings window.
 
 ## 4. Engineering
 
@@ -297,8 +305,9 @@ Load order in the `.toc`: `Phrases`, `Core`, `Options`, `MinimapButton`,
 Every file starts with `local addonName, ns = ...` (or `local _, ns = ...`)
 and shares through `ns`. No globals except `FeelingPeckishDB`, the
 `SLASH_FEELINGPECKISH1`, `SLASH_FEELINGPECKISH2` and
-`SlashCmdList.FEELINGPECKISH` globals the slash command needs, and the settings window's frame name
-`FeelingPeckishOptionsFrame`. (Named Blizzard templates also create child
+`SlashCmdList.FEELINGPECKISH` globals the slash command needs, and the frame names
+`FeelingPeckishOptionsFrame` (settings window) and
+`FeelingPeckishMinimapButton` (minimap button). (Named Blizzard templates also create child
 globals with that prefix, such as the frame's close button.)
 
 ### 4.2 Tooling and release
@@ -372,6 +381,9 @@ globals with that prefix, such as the frame's close button.)
     still gone after `/reload`. `/peckish`, tick it, Accept: it is back in
     the same place.
 28. `/peckish off`: the button stays, and still opens the window.
+29. With a button-bar addon such as MinimapButtonButton installed: after
+    `/reload` the turkey is in its bar with the other buttons, not on the
+    minimap, and clicking it there opens the settings window.
 
 ## 5. Phrases
 
@@ -443,6 +455,7 @@ Lua strings.
 | v1.0.0 | First CurseForge release. One message per falloff (no message mid-fight), `/peckish test`, addon-list icon |
 | v1.1.0 | `/peck` as a short form of `/peckish` |
 | v1.2.0 | Minimap button that opens the settings window |
+| v1.2.1 | Fix: the minimap button has a name, so button-bar addons collect it |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.

@@ -9,10 +9,11 @@ in the addon zip.
 | `images/logo.png` | Project logo (512 x 512) |
 | `images/banner.png` | Banner at the top of the description (1200 x 400) |
 | `images/chat-falloff.png`, `chat-combat.png`, `settings.png` | Pictures for the description and the Images tab |
+| `images/shot-falloff.png`, `shot-reminder.png`, `shot-minimap.png` | Real game screenshots, cropped to the addon's own lines and button so no other player's chat or name is shown |
 | `images/src/` | The HTML the pictures are drawn from. Redraw with `scripts/render-images.sh` |
 
-The pictures are illustrations, not game screenshots, and each one says so.
-Swap in real screenshots when you have them: `/peckish test` prints a message
+The `shot-` pictures are real; the rest are illustrations, and the
+description says which is which. For more real screenshots: `/peckish test` prints a message
 on demand, and `/peckish` opens the window.
 
 ## Fields for the "Create project" form

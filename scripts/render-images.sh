@@ -37,6 +37,6 @@ render() {
 
 render logo 512 512
 render banner 1200 400
-render chat-falloff 960 420
-render chat-combat 960 420
+render chat-falloff 960 380
+render chat-combat 960 350
 render settings 960 540

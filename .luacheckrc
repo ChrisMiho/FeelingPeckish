@@ -19,6 +19,7 @@ globals = {
 	"SLASH_FEELINGPECKISH2",
 	"FeelingPeckishDB",
 	"FeelingPeckishOptionsFrame", -- the settings window (src/Options.lua)
+	"FeelingPeckishMinimapButton", -- the minimap button (src/MinimapButton.lua)
 }
 
 -- WoW API this addon reads. Add each new API here as it is used,

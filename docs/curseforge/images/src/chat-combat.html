@@ -1,22 +1,21 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css">
 <style>
-body, .scene { width: 960px; height: 420px; }
+body, .scene { width: 960px; height: 350px; }
 .head { padding: 34px 44px 0; }
-.box { position: absolute; left: 44px; bottom: 50px; width: 760px; }
+.box { position: absolute; left: 44px; bottom: 50px; width: 610px; }
 </style>
 <div class="scene">
-  <div class="head"><div class="caption">Quiet during the fight</div>
-  <div class="sub">If the buff runs out mid-combat, you get one message when the fight is over.</div></div>
+  <div class="head"><div class="caption">Quiet during the fight, one message after</div></div>
   <div class="box">
-    <div class="tabs"><div class="tab on">General</div><div class="tab">Combat Log</div></div>
+    <div class="tabs"><div class="tab on">General</div><div class="tab">Combat Log</div><div class="only">Only you see these messages</div></div>
     <div class="chat">
-      <div class="dim">&nbsp;<span class="time">buff runs out mid-fight: nothing printed</span></div>
       <div class="sys">Experience gained: 340.</div>
       <div class="loot">You receive loot: <span class="item">[Chipped Boar Tusk]</span>.</div>
-      <div><span class="tag">FeelingPeckish:</span> <span class="msg">Fight's over, no more Well Fed: Stomach aggro lost. Pull it back with pie.</span></div>
-      <div class="dim">&nbsp;<span class="time">you eat, the nagging stops</span></div>
-      <div class="dim">You feel well fed.</div>
+      <div><span class="tag">FeelingPeckish:</span> <span class="msg">Fight's over, no more Well Fed: Stomach aggro lost. Pull it back with pie.</span>
+        <div class="side">Well Fed ran out mid-fight. You hear about it once the fight is over</div></div>
+      <div class="loot">You receive loot: <span class="item">[Stringy Wolf Meat]</span>x2.</div>
+      <div class="dim">You feel well fed.
+        <div class="side">Eat, and the reminders stop</div></div>
     </div>
   </div>
-  <div class="note">Illustration, not a game screenshot</div>
 </div>

@@ -19,7 +19,7 @@ pick your World of Warcraft: Forever install.
 3. Restart the game, or type `/reload` if it is already running.
 
 When you log in you will see one line in chat, such as
-`FeelingPeckish: loaded v1.2.0. Snack alerts are on. /peckish off to mute.`
+`FeelingPeckish: loaded v1.2.1. Snack alerts are on. /peckish off to mute.`
 That is how you know it is working.
 
 ## What you will see
@@ -54,6 +54,8 @@ your minimap, at the lower left.
 
 - **Click** it to open the settings window. Click again to close it.
 - **Drag** it to slide it around the minimap. It stays where you leave it.
+- Using an addon that gathers minimap buttons into a bar or bag? The turkey
+  goes in there with the rest.
 - Do not want it? Untick "Show the minimap button" in the settings. You can
   always get the window back with `/peckish`.
 
