@@ -40,7 +40,11 @@ local function showTooltip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 	GameTooltip:AddLine("FeelingPeckish")
 	GameTooltip:AddLine("Click to open the settings.", 1, 1, 1)
-	GameTooltip:AddLine("Drag to move this button.", 1, 1, 1)
+	-- A button-bar addon that has taken the button (it re-parents it) also
+	-- switches dragging off, so only offer it while on the minimap.
+	if self:GetParent() == Minimap then
+		GameTooltip:AddLine("Drag to move this button.", 1, 1, 1)
+	end
 	GameTooltip:Show()
 end
 

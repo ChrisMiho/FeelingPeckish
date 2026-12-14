@@ -44,6 +44,10 @@ And the button on the minimap:
 
 ![The turkey button on the minimap](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/shot-minimap.png)
 
+It also turns up in minimap button bars, such as MinimapButtonButton:
+
+![The turkey button in a minimap button bar, with its tooltip](https://raw.githubusercontent.com/ChrisMiho/FeelingPeckish/main/docs/curseforge/images/shot-buttonbar.png)
+
 ## Commands
 
 | Command | What it does |

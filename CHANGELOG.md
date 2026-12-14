@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Fix: the minimap button's tooltip no longer says "Drag to move this
+  button." when a button-bar addon holds the button, since it can't be
+  dragged there.
+
 ## [1.2.1] - 2026-12-13
 
 - Fix: addons that gather minimap buttons into a bar (such as

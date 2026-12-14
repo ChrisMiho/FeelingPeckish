@@ -9,7 +9,7 @@ in the addon zip.
 | `images/logo.png` | Project logo (512 x 512) |
 | `images/banner.png` | Banner at the top of the description (1200 x 400) |
 | `images/chat-falloff.png`, `chat-combat.png`, `settings.png` | Pictures for the description and the Images tab |
-| `images/shot-falloff.png`, `shot-reminder.png`, `shot-minimap.png` | Real game screenshots, cropped to the addon's own lines and button so no other player's chat or name is shown |
+| `images/shot-falloff.png`, `shot-reminder.png`, `shot-minimap.png`, `shot-buttonbar.png` | Real game screenshots, cropped to the addon's own lines and button so no other player's chat or name is shown |
 | `images/src/` | The HTML the pictures are drawn from. Redraw with `scripts/render-images.sh` |
 
 The `shot-` pictures are real; the rest are illustrations, and the

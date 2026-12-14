@@ -270,7 +270,8 @@ For players who would rather click than type a command.
   minimap's half width plus 5; square minimaps from other addons are not
   catered for.
 - **Tooltip**: "FeelingPeckish", "Click to open the settings.", "Drag to
-  move this button."
+  move this button." The drag line is left out when the button's parent is
+  no longer the minimap, that is, when a button-bar addon has taken it.
 - Shown by default. **Show the minimap button** in the settings window
   hides or shows it on Accept. When hidden, `/peckish` still opens the
   window, so the tick box can always be reached.
@@ -383,7 +384,8 @@ globals with that prefix, such as the frame's close button.)
 28. `/peckish off`: the button stays, and still opens the window.
 29. With a button-bar addon such as MinimapButtonButton installed: after
     `/reload` the turkey is in its bar with the other buttons, not on the
-    minimap, and clicking it there opens the settings window.
+    minimap, and clicking it there opens the settings window. Its tooltip
+    there has two lines, without "Drag to move this button."
 
 ## 5. Phrases
 
