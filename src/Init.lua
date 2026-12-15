@@ -27,6 +27,9 @@ local USAGE = "/peckish (or /peck) opens settings. Also: /peckish on, /peckish o
 -- After combat ends, how many times (one second apart) to retry while buffs
 -- are still hidden, before waiting for the next aura change instead.
 local COMBAT_END_RETRIES = 5
+-- After landing, how many times (one second apart) to retry while
+-- UnitOnTaxi still says we are flying and the reminder is held for it.
+local LANDING_RETRIES = 5
 
 local tracker = Core.newTracker()
 local reminder -- pending C_Timer handle, or nil
@@ -34,6 +37,8 @@ local series -- the running reminder series (Core.newSeries), or nil
 local reminderHeld = false -- a reminder came due while it had to be held
 local expiryTimer -- C_Timer handle for the check when Well Fed runs out
 local combatEndRetries = 0
+local landingRetries = 0
+local landingCheckQueued = false -- a retryLanding call is scheduled
 
 local function say(text)
 	DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. text)
@@ -177,7 +182,22 @@ function ns.applySettings(draft)
 	if not Core.keepsSeries(db) then
 		cancelSeries()
 	end
+	-- A quiet place just unticked: a reminder held for it prints now.
+	releaseHeld()
 	ns.MinimapButton.Refresh()
+end
+
+-- Release a reminder held for a flight; while it is still held for the
+-- flight (UnitOnTaxi lags behind the landing), try again a second later, a
+-- few times. Stops as soon as it is released or held for anything else.
+local function retryLanding()
+	landingCheckQueued = false
+	releaseHeld()
+	if landingRetries > 0 and reminderHeld and series and series.heldFor == "taxi" then
+		landingRetries = landingRetries - 1
+		landingCheckQueued = true
+		C_Timer.After(1, retryLanding)
+	end
 end
 
 local auraCheckQueued = false
@@ -273,8 +293,13 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 		combatEndRetries = COMBAT_END_RETRIES
 		onAuraChange()
 	elseif event == "PLAYER_CONTROL_GAINED" then
-		-- Landed from a flight path; wait a frame so UnitOnTaxi has settled.
-		C_Timer.After(0, releaseHeld)
+		-- Landed, or regained control (after a stun or fear too). Wait a frame
+		-- so UnitOnTaxi has settled; retryLanding retries if it has not.
+		landingRetries = LANDING_RETRIES
+		if not landingCheckQueued then
+			landingCheckQueued = true
+			C_Timer.After(0, retryLanding)
+		end
 	elseif event == "PLAYER_UPDATE_RESTING" then
 		-- Left (or entered) a city or inn.
 		releaseHeld()
