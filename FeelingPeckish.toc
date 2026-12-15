@@ -7,6 +7,7 @@
 ## IconTexture: Interface\Icons\INV_Thanksgiving_Turkey
 ## X-License: MIT
 ## X-Website: https://github.com/ChrisMiho/FeelingPeckish
+## X-Curse-Project-ID: 1873809
 ## SavedVariables: FeelingPeckishDB
 
 src\Phrases.lua
