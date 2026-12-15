@@ -481,6 +481,13 @@ describe("Core", function()
 	end)
 
 	describe("reminderDue", function()
+		-- state() cannot set hasBuff to nil (pairs skips nil), so clear it after.
+		local function hidden(over)
+			local st = state(over)
+			st.hasBuff = nil
+			return st
+		end
+
 		it("reproduces v0.1.0 with defaults", function()
 			assert.same({ print = true, again = false, list = "general" },
 				Core.reminderDue(Core.newSeries(), state(), settings()))
@@ -559,7 +566,9 @@ describe("Core", function()
 			assert.same({ print = false, again = false, hold = true },
 				Core.reminderDue(s, state({ inBattleground = true }), settings()))
 			assert.equal("battleground", s.heldFor)
+			assert.equal(0, s.due)
 			assert.equal("general", Core.reminderDue(s, state(), settings()).list)
+			assert.equal(1, s.due)
 		end)
 
 		it("keeps a held reminder waiting while resting, then general", function()
@@ -577,7 +586,31 @@ describe("Core", function()
 			Core.reminderDue(s, state({ onTaxi = true }), settings())
 			Core.reminderDue(s, state({ resting = true }), settings())
 			Core.reminderDue(s, state({ onTaxi = true }), settings())
+			assert.equal("taxi", s.heldFor)
 			assert.equal("flight", Core.reminderDue(s, state(), settings()).list)
+		end)
+
+		it("a combat-only hold does not wait through a city", function()
+			local s = Core.newSeries()
+			Core.reminderDue(s, hidden(), settings())
+			assert.equal("combat", s.heldFor)
+			local r = Core.reminderDue(s, state({ resting = true }), settings())
+			assert.is_false(r.print)
+			assert.is_nil(r.hold)
+			assert.equal(1, s.due)
+			assert.is_nil(s.heldFor)
+		end)
+
+		it("a fight in a battleground still waits through the city", function()
+			local s = Core.newSeries()
+			Core.reminderDue(s, state({ inBattleground = true }), settings())
+			Core.reminderDue(s, hidden({ inBattleground = true }), settings())
+			assert.equal("combat", s.heldFor)
+			assert.is_true(Core.reminderDue(s, state({ resting = true }), settings()).hold)
+			local r = Core.reminderDue(s, state(), settings())
+			assert.is_true(r.print)
+			assert.equal("general", r.list)
+			assert.equal(1, s.due)
 		end)
 
 		it("resting alone never starts a hold", function()

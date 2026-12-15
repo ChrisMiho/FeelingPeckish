@@ -218,9 +218,12 @@ function Core.onAuraChange(tracker, state, settings)
 end
 
 -- A reminder series counts how many reminders have come due. heldFor is the
--- latest reason it is being held (see reminderDue), or nil.
+-- latest reason it is being held (see reminderDue), or nil. waitThroughRest
+-- is true once it has been held for a flight or battleground (and stays true
+-- through later holds), so a city or inn does not release it; combat alone
+-- never sets it.
 function Core.newSeries()
-	return { due = 0, heldFor = nil }
+	return { due = 0, heldFor = nil, waitThroughRest = false }
 end
 
 -- Which phrase list a message uses. moment is "falloff", "afterCombat" or
@@ -243,13 +246,16 @@ end
 --   { print = false, again = false, hold = true }: held, not counted: call it
 --     again later. The reasons, first match wins for this call: "combat"
 --     (buffs cannot be read), "taxi" and "battleground" (when quiet there),
---     "resting" (only if already held, and quiet while resting).
---     series.heldFor keeps the latest reason. Resting alone never holds.
+--     "resting" (only if series.waitThroughRest, and quiet while resting).
+--     series.heldFor keeps the latest reason; series.waitThroughRest is set
+--     by a taxi or battleground hold. Resting alone never holds, and a
+--     combat-only hold does not wait through a city.
 --   { print = bool, again = bool, list = key }: counted; list (which phrase
 --     list to use) is set when print is true; series.heldFor is cleared.
 function Core.reminderDue(series, state, settings)
 	if state.hasBuff == true or not Core.keepsSeries(settings) then
 		series.heldFor = nil
+		series.waitThroughRest = false
 		return { print = false, again = false }
 	end
 	local reason
@@ -259,15 +265,19 @@ function Core.reminderDue(series, state, settings)
 		reason = "taxi"
 	elseif state.inBattleground and settings.quietInBattleground then
 		reason = "battleground"
-	elseif series.heldFor ~= nil and state.resting and settings.quietWhenResting then
+	elseif series.waitThroughRest and state.resting and settings.quietWhenResting then
 		reason = "resting"
 	end
 	if reason then
 		series.heldFor = reason
+		if reason == "taxi" or reason == "battleground" then
+			series.waitThroughRest = true
+		end
 		return { print = false, again = false, hold = true }
 	end
 	local heldFor = series.heldFor
 	series.heldFor = nil
+	series.waitThroughRest = false
 	series.due = series.due + 1
 	local result = {
 		print = Core.canSpeak(state, settings) and true or false,
