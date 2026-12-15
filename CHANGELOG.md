@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
 - New: four themed phrase lists (225 phrases, with World of Warcraft: Forever
   flavour): the usual ones, after a fight, after a flight, and for raids.
 - New: quiet on flight paths. Reminders wait while you fly. If one came due

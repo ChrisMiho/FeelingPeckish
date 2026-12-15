@@ -1,6 +1,8 @@
 # FeelingPeckish — Product requirements
 
-Status: v1.2.2 (2026-12-13). v1.2.1 and v1.2.2 make the minimap button
+Status: v1.3.0 (2026-12-15) adds four themed phrase lists (section 5) and
+stays quiet on flight paths and in battlegrounds (sections 3.2, 3.3).
+v1.2.1 and v1.2.2 make the minimap button
 work with button-bar addons (section 3.9). v1.2.0 added that button.
 v1.1.0 added the short command `/peck` (section 3.6).
 v1.0.0, the first CurseForge release: one message per
@@ -510,6 +512,7 @@ Rules for every phrase:
 | v1.2.0 | Minimap button that opens the settings window |
 | v1.2.1 | Fix: the minimap button has a name, so button-bar addons collect it |
 | v1.2.2 | Fix: no "Drag to move" tooltip line while a button-bar addon holds the button |
+| v1.3.0 | Four themed phrase lists (general, after combat, after a flight, raid); quiet on flight paths and in battlegrounds |
 
 Later ideas (not committed)
 - Match Well Fed by spell ID or icon so non-English clients work.

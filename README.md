@@ -8,7 +8,7 @@ a minimap button to open it, no libraries.
 
 ![FeelingPeckish banner](docs/curseforge/images/banner.png)
 
-Status: v1.2.2. New here? Read the [user guide](docs/GUIDE.md). The design is
+Status: v1.3.0. New here? Read the [user guide](docs/GUIDE.md). The design is
 in [PRD.md](PRD.md).
 
 ## Commands
