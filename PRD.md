@@ -293,7 +293,7 @@ For players who would rather click than type a command.
 | File | Role |
 |------|------|
 | `FeelingPeckish.toc` | Interface 16001, `## SavedVariables: FeelingPeckishDB`, an addon-list icon from the game's own icons (`IconTexture`), loads the files below in order |
-| `src/Phrases.lua` | The 50 phrases and the no-repeat random picker. Pure; the random source is injectable for tests |
+| `src/Phrases.lua` | The four phrase lists and the no-repeat random picker. Pure; the random source is injectable for tests |
 | `src/Core.lua` | Pure logic. Settings defaults and normalisation, the quiet rules, the reminder-series decisions (arm on falloff; print, repeat or stop when a reminder is due), control greying, interval text and `/peckish` argument parsing. No WoW API calls |
 | `src/Options.lua` | Game code: the settings window. Builds it on first open, holds the draft, calls `ns.applySettings` on Accept. Loaded after `Core.lua`, before `Init.lua` |
 | `src/MinimapButton.lua` | Game code: the minimap button. Loaded after `Options.lua`, before `Init.lua`. The position maths (`minimapOffset`, `minimapAngle`) is in `Core.lua` |
@@ -389,62 +389,41 @@ globals with that prefix, such as the frame's close button.)
 
 ## 5. Phrases
 
-Exactly 50. Keep them short (under about 70 characters), PG and original.
-Add or swap freely later, but keep the count and keep them unique.
+The phrases live only in `src/Phrases.lua`, in four lists under
+`Phrases.lists`. The list notes below say when each is used. Each list
+has its own picker, so no list repeats a phrase back-to-back. Sizes are
+targets, not exact counts: add or cut phrases freely, keeping each list
+non-empty and free of duplicates. A phrase may appear in more than one list.
 
-1. Your Well Fed just wandered off. Probably to find a snack.
-2. Buff gone. Stomach now filing a formal complaint.
-3. The food buff has left the building. Bring cheese.
-4. Your tummy rumbled loud enough to pull the next pack.
-5. Well Fed? More like Well Faded. Eat something.
-6. A murloc heard your stomach and replied: Mrglglgl.
-7. Snack o'clock. The clock is never wrong.
-8. You are now at 0% snack. Please recharge.
-9. Your stomach has entered combat.
-10. Somewhere, a mage is conjuring bread you are not eating.
-11. Your buff expired. So did your patience. Eat.
-12. Feast time? Feast time. Someone drop a fish feast.
-13. Hunger debuff applied. Duration: until you eat.
-14. That growl wasn't a worgen. That was you.
-15. Your inner gnome demands a sandwich.
-16. Warning: snack reserves critically low.
-17. Your stomach just rolled Need on everything.
-18. No buff, no glory. Find a picnic.
-19. Even the Defias take a lunch break. Just saying.
-20. Your belly is casting Rumble. It cannot be interrupted.
-21. Peckish detected. Deploy the cheese wheel.
-22. A wild hunger appears! It's super effective.
-23. The bread is calling. Answer the bread.
-24. Your Well Fed buff has respawned... somewhere else.
-25. Out of food buff. Into snack territory.
-26. Stomach aggro lost. Pull it back with pie.
-27. Grumble grumble. That's Common for "feed me."
-28. Your stats are fine. Your snack stats are not.
-29. Have you tried eating it? The food. Eat the food.
-30. The innkeeper would be very disappointed in you.
-31. Hungry like a murloc at a fish market.
-32. Even conjured muffins look tempting right now.
-33. Your belly just started its own guild. It's called Hungry.
-34. Sit down. Unpack. Eat a mutton chop.
-35. Time to raid the fridge. Need, not greed.
-36. Your belly bar is empty. No addon can fill it.
-37. Pro tip: food goes in the face.
-38. Your stomach just whispered you. It said "rude."
-39. Running on empty. Running on snacks would be better.
-40. The cheese misses you. Go say hi.
-41. Snack break! Doctor's orders. The doctor is a pandaren.
-42. Your Well Fed fell off. Pick it up with a fork.
-43. Feeling peckish? You look peckish. Eat a cracker.
-44. Your hunger has reached raid-wipe levels.
-45. Tasty fish? Spiced bread? Literally anything? Go.
-46. A goblin would sell you lunch right now. At a markup.
-47. Remember snacks? Snacks remember you.
-48. Your stomach is now louder than the raid leader.
-49. Buff down! Repeat, buff down! Requesting crumbs!
-50. Somebody pass the Moonberry Juice and a sandwich.
+- **`general`** (about 75): Well Fed ran out out in the world, most reminders
+  (after `Still peckish: `) and `/peckish test`. Lines must read fine alone and
+  after that prefix. Includes a few "there goes your bonus XP" jokes (Well Fed
+  gives bonus XP from kills in Forever).
+- **`combat`** (about 50): printed after `Fight's over, no more Well Fed: ` when
+  Well Fed ran out mid-fight. Lean shorter, since the prefix is long.
+- **`flight`** (about 50): printed after `Still peckish: ` the moment the
+  player lands from a flight path. Faction-neutral words: "the flight master",
+  "your ride", "the bird".
+- **`raid`** (about 50): Well Fed ran out in a raid (Onyxia's Lair, Hyjal
+  Summit, The Barrow Deeps), and reminders in a raid after `Still peckish: `.
+  Raid life: DKP, the raid leader, wipes, repair bills, consumables,
+  attunement, trash, loot council. At most two or three "that raid is coming,
+  not here yet" jokes.
 
-Note: phrases 27 and 38 contain double quotes; escape them or use single-quoted
-Lua strings.
+Rules for every phrase:
+
+- At most 70 characters, not counting the coloured tag or any prefix (tested).
+- Reads well after its prefix where it has one.
+- Silly, warm, PG, one chat line. No faction-specific jokes, nothing profane,
+  no real people, no song lyrics or long quotes from other works.
+- Only references that exist in WoW Forever (see the design spec
+  `docs/superpowers/specs/2026-12-15-themed-phrases-and-quiet-places-design.md`,
+  "Forever flavour"). No food-buff stat numbers apart from the confirmed
+  +5% XP. Do not name bosses of the new
+  raids, and do not treat raids that are not in the game yet as live.
+- Banned (post-vanilla, tested case-insensitively): Fish Feast, pandaren,
+  arenas, flying mounts, Northrend, Shattrath, "not prepared", Bonestorm,
+  Mag'har. Also avoid "Merely a setback" and anything from later expansions.
 
 ## 6. Roadmap
 
