@@ -25,6 +25,18 @@ describe("Core", function()
 	end
 
 	describe("onAuraChange", function()
+		it("never arms from a baseline in a flight, battleground or raid", function()
+			for _, over in ipairs({ { onTaxi = true }, { inBattleground = true }, { inRaid = true } }) do
+				local st = state({ hasBuff = false })
+				for k, v in pairs(over) do
+					st[k] = v
+				end
+				local r = Core.onAuraChange(Core.newTracker(), st, settings())
+				assert.is_false(r.arm)
+				assert.is_false(r.announce)
+			end
+		end)
+
 		it("only sets a baseline on the first observation", function()
 			local t = Core.newTracker()
 			local r = Core.onAuraChange(t, state({ hasBuff = false }), settings())
@@ -470,7 +482,8 @@ describe("Core", function()
 
 	describe("reminderDue", function()
 		it("reproduces v0.1.0 with defaults", function()
-			assert.same({ print = true, again = false }, Core.reminderDue(Core.newSeries(), state(), settings()))
+			assert.same({ print = true, again = false, list = "general" },
+				Core.reminderDue(Core.newSeries(), state(), settings()))
 		end)
 
 		it("skips but counts when dead or resting", function()
@@ -486,7 +499,7 @@ describe("Core", function()
 			assert.same({ print = false, again = false, hold = true }, Core.reminderDue(s, st, settings()))
 			assert.equal(0, s.due)
 			-- Readable again (combat over): the held reminder comes due as normal.
-			assert.same({ print = true, again = false }, Core.reminderDue(s, state(), settings()))
+			assert.same({ print = true, again = false, list = "general" }, Core.reminderDue(s, state(), settings()))
 			assert.equal(1, s.due)
 		end)
 
@@ -520,7 +533,100 @@ describe("Core", function()
 			local s = Core.newSeries()
 			Core.reminderDue(s, state(), settings({ reminderCount = 5 }))
 			Core.reminderDue(s, state(), settings({ reminderCount = 5 }))
-			assert.same({ print = true, again = false }, Core.reminderDue(s, state(), settings({ reminderCount = 1 })))
+			assert.same({ print = true, again = false, list = "general" },
+				Core.reminderDue(s, state(), settings({ reminderCount = 1 })))
+		end)
+
+		it("holds on a flight path without counting, then uses the flight list", function()
+			local s = Core.newSeries()
+			assert.same({ print = false, again = false, hold = true },
+				Core.reminderDue(s, state({ onTaxi = true }), settings()))
+			assert.equal(0, s.due)
+			assert.equal("taxi", s.heldFor)
+			assert.same({ print = true, again = false, list = "flight" }, Core.reminderDue(s, state(), settings()))
+			assert.equal(1, s.due)
+			assert.is_nil(s.heldFor)
+		end)
+
+		it("prints in the air when quietOnTaxi is off", function()
+			local r = Core.reminderDue(Core.newSeries(), state({ onTaxi = true }), settings({ quietOnTaxi = false }))
+			assert.is_true(r.print)
+			assert.equal("general", r.list)
+		end)
+
+		it("holds in a battleground, then uses the general list", function()
+			local s = Core.newSeries()
+			assert.same({ print = false, again = false, hold = true },
+				Core.reminderDue(s, state({ inBattleground = true }), settings()))
+			assert.equal("battleground", s.heldFor)
+			assert.equal("general", Core.reminderDue(s, state(), settings()).list)
+		end)
+
+		it("keeps a held reminder waiting while resting, then general", function()
+			local s = Core.newSeries()
+			Core.reminderDue(s, state({ onTaxi = true }), settings())
+			local r = Core.reminderDue(s, state({ resting = true }), settings())
+			assert.is_true(r.hold)
+			assert.equal(0, s.due)
+			assert.equal("resting", s.heldFor)
+			assert.equal("general", Core.reminderDue(s, state(), settings()).list)
+		end)
+
+		it("a later flight wins over the city", function()
+			local s = Core.newSeries()
+			Core.reminderDue(s, state({ onTaxi = true }), settings())
+			Core.reminderDue(s, state({ resting = true }), settings())
+			Core.reminderDue(s, state({ onTaxi = true }), settings())
+			assert.equal("flight", Core.reminderDue(s, state(), settings()).list)
+		end)
+
+		it("resting alone never starts a hold", function()
+			local s = Core.newSeries()
+			local r = Core.reminderDue(s, state({ resting = true }), settings())
+			assert.is_false(r.print)
+			assert.is_nil(r.hold)
+			assert.is_nil(r.list)
+			assert.equal(1, s.due)
+			assert.is_nil(s.heldFor)
+		end)
+
+		it("eating or switching off while held ends it and forgets the reason", function()
+			local cases = {
+				{ state({ hasBuff = true }), settings() },
+				{ state(), settings({ enabled = false }) },
+				{ state(), settings({ remindersOn = false }) },
+			}
+			for _, c in ipairs(cases) do
+				local s = Core.newSeries()
+				Core.reminderDue(s, state({ onTaxi = true }), settings())
+				assert.equal("taxi", s.heldFor)
+				assert.same({ print = false, again = false }, Core.reminderDue(s, c[1], c[2]))
+				assert.is_nil(s.heldFor)
+			end
+		end)
+
+		it("in a raid uses the raid list", function()
+			assert.equal("raid", Core.reminderDue(Core.newSeries(), state({ inRaid = true }), settings()).list)
+		end)
+	end)
+
+	describe("listFor", function()
+		it("uses the raid list for a falloff in a raid, general elsewhere", function()
+			assert.equal("raid", Core.listFor("falloff", state({ inRaid = true })))
+			assert.equal("general", Core.listFor("falloff", state()))
+		end)
+
+		it("uses the combat list after combat, even in a raid", function()
+			assert.equal("combat", Core.listFor("afterCombat", state({ inRaid = true })))
+		end)
+
+		it("picks the flight list for a reminder held on a flight", function()
+			assert.equal("flight", Core.listFor("reminder", state({ inRaid = true }), "taxi"))
+		end)
+
+		it("ignores other hold reasons", function()
+			assert.equal("general", Core.listFor("reminder", state(), "resting"))
+			assert.equal("raid", Core.listFor("reminder", state({ inRaid = true }), "combat"))
 		end)
 	end)
 

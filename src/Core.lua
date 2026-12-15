@@ -217,28 +217,66 @@ function Core.onAuraChange(tracker, state, settings)
 	return result
 end
 
--- A reminder series counts how many reminders have come due.
+-- A reminder series counts how many reminders have come due. heldFor is the
+-- latest reason it is being held (see reminderDue), or nil.
 function Core.newSeries()
-	return { due = 0 }
+	return { due = 0, heldFor = nil }
+end
+
+-- Which phrase list a message uses. moment is "falloff", "afterCombat" or
+-- "reminder"; heldFor is the series' hold reason (reminders only).
+-- Returns "general", "combat", "flight" or "raid".
+function Core.listFor(moment, state, heldFor)
+	if moment == "afterCombat" then
+		return "combat"
+	end
+	if moment == "reminder" and heldFor == "taxi" then
+		return "flight"
+	end
+	return state.inRaid and "raid" or "general"
 end
 
 -- Called when a reminder timer fires.
--- Returns { print = bool, again = bool }: print a reminder now, and schedule
--- another one. While buffs cannot be read (combat) it returns
--- { print = false, again = false, hold = true } without counting: call it
--- again once they can be read.
+-- Returns one of:
+--   { print = false, again = false }: the series is over (fed again, or the
+--     addon or reminders are off); series.heldFor is cleared.
+--   { print = false, again = false, hold = true }: held, not counted: call it
+--     again later. The reasons, first match wins for this call: "combat"
+--     (buffs cannot be read), "taxi" and "battleground" (when quiet there),
+--     "resting" (only if already held, and quiet while resting).
+--     series.heldFor keeps the latest reason. Resting alone never holds.
+--   { print = bool, again = bool, list = key }: counted; list (which phrase
+--     list to use) is set when print is true; series.heldFor is cleared.
 function Core.reminderDue(series, state, settings)
 	if state.hasBuff == true or not Core.keepsSeries(settings) then
+		series.heldFor = nil
 		return { print = false, again = false }
 	end
+	local reason
 	if state.hasBuff == nil then
+		reason = "combat"
+	elseif state.onTaxi and settings.quietOnTaxi then
+		reason = "taxi"
+	elseif state.inBattleground and settings.quietInBattleground then
+		reason = "battleground"
+	elseif series.heldFor ~= nil and state.resting and settings.quietWhenResting then
+		reason = "resting"
+	end
+	if reason then
+		series.heldFor = reason
 		return { print = false, again = false, hold = true }
 	end
+	local heldFor = series.heldFor
+	series.heldFor = nil
 	series.due = series.due + 1
-	return {
+	local result = {
 		print = Core.canSpeak(state, settings) and true or false,
 		again = settings.remindUntilFed or series.due < settings.reminderCount,
 	}
+	if result.print then
+		result.list = Core.listFor("reminder", state, heldFor)
+	end
+	return result
 end
 
 -- Where the minimap button's centre goes, as x, y from the minimap's centre:
