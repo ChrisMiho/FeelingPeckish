@@ -125,6 +125,17 @@ local function cancelSeries()
 end
 
 local scheduleReminder
+local retryLanding
+
+-- Check a reminder held for a flight again in a second, while the landing
+-- retries last. Never more than one pending; each one uses up a retry.
+local function queueLandingRetry()
+	if landingRetries > 0 and not landingCheckQueued then
+		landingRetries = landingRetries - 1
+		landingCheckQueued = true
+		C_Timer.After(1, retryLanding)
+	end
+end
 
 local function onReminderDue()
 	reminder = nil
@@ -136,6 +147,11 @@ local function onReminderDue()
 		-- Held for combat (buffs hidden), a flight path, a battleground, or a
 		-- resting area after one of those: releaseHeld runs it again later.
 		reminderHeld = true
+		if series.heldFor == "taxi" then
+			-- Came due just after landing while UnitOnTaxi still lags: keep
+			-- the landing retries going so it is not stuck until the next event.
+			queueLandingRetry()
+		end
 		return
 	end
 	if result.print then
@@ -190,13 +206,11 @@ end
 -- Release a reminder held for a flight; while it is still held for the
 -- flight (UnitOnTaxi lags behind the landing), try again a second later, a
 -- few times. Stops as soon as it is released or held for anything else.
-local function retryLanding()
+function retryLanding()
 	landingCheckQueued = false
 	releaseHeld()
-	if landingRetries > 0 and reminderHeld and series and series.heldFor == "taxi" then
-		landingRetries = landingRetries - 1
-		landingCheckQueued = true
-		C_Timer.After(1, retryLanding)
+	if reminderHeld and series and series.heldFor == "taxi" then
+		queueLandingRetry()
 	end
 end
 
@@ -230,8 +244,10 @@ local function checkAuras()
 		say(pick(Core.listFor("falloff", state)))
 	end
 	if result.afterCombat then
-		-- Buffs can become readable while the fight is still going.
-		say((InCombatLockdown() and "" or AFTER_COMBAT_PREFIX) .. pick("combat"))
+		-- Buffs can become readable while the fight is still going: then no
+		-- prefix, and not the combat list (its lines say the fight is over).
+		state.inCombat = InCombatLockdown() and true or false
+		say((state.inCombat and "" or AFTER_COMBAT_PREFIX) .. pick(Core.listFor("afterCombat", state)))
 	end
 	if result.arm then
 		armSeries()

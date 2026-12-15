@@ -581,6 +581,17 @@ describe("Core", function()
 			assert.equal("general", Core.reminderDue(s, state(), settings()).list)
 		end)
 
+		it("releases a flight-then-city hold when resting is no longer quiet", function()
+			local s = Core.newSeries()
+			assert.is_true(Core.reminderDue(s, state({ onTaxi = true }), settings()).hold)
+			assert.is_true(Core.reminderDue(s, state({ resting = true }), settings()).hold)
+			assert.equal("resting", s.heldFor)
+			local r = Core.reminderDue(s, state({ resting = true }), settings({ quietWhenResting = false }))
+			assert.is_true(r.print)
+			assert.equal("general", r.list)
+			assert.equal(1, s.due)
+		end)
+
 		it("a later flight wins over the city", function()
 			local s = Core.newSeries()
 			Core.reminderDue(s, state({ onTaxi = true }), settings())
@@ -651,6 +662,15 @@ describe("Core", function()
 
 		it("uses the combat list after combat, even in a raid", function()
 			assert.equal("combat", Core.listFor("afterCombat", state({ inRaid = true })))
+		end)
+
+		it("uses the combat list for a late falloff out of combat", function()
+			assert.equal("combat", Core.listFor("afterCombat", state()))
+		end)
+
+		it("uses the falloff rule for a late falloff still in combat", function()
+			assert.equal("general", Core.listFor("afterCombat", state({ inCombat = true })))
+			assert.equal("raid", Core.listFor("afterCombat", state({ inCombat = true, inRaid = true })))
 		end)
 
 		it("picks the flight list for a reminder held on a flight", function()

@@ -228,9 +228,12 @@ end
 
 -- Which phrase list a message uses. moment is "falloff", "afterCombat" or
 -- "reminder"; heldFor is the series' hold reason (reminders only).
+-- A late falloff ("afterCombat") uses the combat list only once the fight is
+-- over; while state.inCombat it uses the falloff rule instead, as the combat
+-- lines say the fight is done.
 -- Returns "general", "combat", "flight" or "raid".
 function Core.listFor(moment, state, heldFor)
-	if moment == "afterCombat" then
+	if moment == "afterCombat" and not state.inCombat then
 		return "combat"
 	end
 	if moment == "reminder" and heldFor == "taxi" then
