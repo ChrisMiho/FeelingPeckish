@@ -12,7 +12,7 @@ local Options = {}
 ns.Options = Options
 
 local FRAME_NAME = "FeelingPeckishOptionsFrame"
-local WIDTH, HEIGHT = 300, 410
+local WIDTH, HEIGHT = 300, 462
 local SLIDER_X, SLIDER_WIDTH = 30, 240
 
 local frame -- built on the first Toggle()
@@ -166,13 +166,15 @@ local function build()
 	addHeader("Stay quiet while", -66)
 	addCheck("quietWhenDead", "Dead or a ghost", 22, -82)
 	addCheck("quietWhenResting", "Resting (city or inn)", 22, -108)
-	addHeader("Reminders", -142)
-	addCheck("remindersOn", "Send reminders", 22, -158)
-	addSlider("reminderInterval", "Every", Core.formatInterval, -192)
-	addSlider("reminderCount", "How many", tostring, -240)
-	addCheck("remindUntilFed", "Keep reminding until I eat", 22, -288)
-	addHeader("Minimap", -322)
-	addCheck("minimapButton", "Show the minimap button", 22, -338)
+	addCheck("quietOnTaxi", "On a flight path", 22, -134)
+	addCheck("quietInBattleground", "In a battleground", 22, -160)
+	addHeader("Reminders", -194)
+	addCheck("remindersOn", "Send reminders", 22, -210)
+	addSlider("reminderInterval", "Every", Core.formatInterval, -244)
+	addSlider("reminderCount", "How many", tostring, -292)
+	addCheck("remindUntilFed", "Keep reminding until I eat", 22, -340)
+	addHeader("Minimap", -374)
+	addCheck("minimapButton", "Show the minimap button", 22, -390)
 
 	local close = addButton("Close", "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -12, 12, function()
 		frame:Hide()

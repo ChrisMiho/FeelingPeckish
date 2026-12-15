@@ -5,7 +5,18 @@ local addonName, ns = ...
 -- reads game state, calls them and prints. See PRD.md section 3.
 
 local Core = ns.Core
-local pickPhrase = ns.Phrases.newPicker()
+local Phrases = ns.Phrases
+
+-- One picker per phrase list, so each list avoids its own last phrase.
+local pickers = {}
+for key, list in pairs(Phrases.lists) do
+	pickers[key] = Phrases.newPicker(nil, list)
+end
+
+-- A random phrase from the list key names ("general", "combat", ...).
+local function pick(key)
+	return pickers[key]()
+end
 
 local BUFF_NAME = "Well Fed" -- English clients only (PRD section 3.1)
 local PREFIX = "|cffffa500FeelingPeckish:|r "
@@ -20,7 +31,7 @@ local COMBAT_END_RETRIES = 5
 local tracker = Core.newTracker()
 local reminder -- pending C_Timer handle, or nil
 local series -- the running reminder series (Core.newSeries), or nil
-local reminderHeld = false -- a reminder came due while buffs were hidden
+local reminderHeld = false -- a reminder came due while it had to be held
 local expiryTimer -- C_Timer handle for the check when Well Fed runs out
 local combatEndRetries = 0
 
@@ -86,12 +97,16 @@ end
 -- Then, when it has Well Fed, its end time (GetTime() clock) if known.
 local function context()
 	local hasBuff, expires = hasWellFed()
+	local _, instanceType = IsInInstance()
 	return {
 		hasBuff = hasBuff,
 		expires = expires,
 		now = GetTime(),
 		dead = UnitIsDeadOrGhost("player") and true or false,
 		resting = IsResting() and true or false,
+		onTaxi = UnitOnTaxi("player") and true or false,
+		inBattleground = instanceType == "pvp",
+		inRaid = instanceType == "raid",
 	}
 end
 
@@ -113,12 +128,13 @@ local function onReminderDue()
 	end
 	local result = Core.reminderDue(series, context(), ns.getSettings())
 	if result.hold then
-		-- Buffs are hidden (combat): checkAuras runs it once they are readable.
+		-- Held for combat (buffs hidden), a flight path, a battleground, or a
+		-- resting area after one of those: releaseHeld runs it again later.
 		reminderHeld = true
 		return
 	end
 	if result.print then
-		say(REMINDER_PREFIX .. pickPhrase())
+		say(REMINDER_PREFIX .. pick(result.list))
 	end
 	if result.again then
 		scheduleReminder()
@@ -129,6 +145,15 @@ end
 
 function scheduleReminder()
 	reminder = C_Timer.NewTimer(ns.getSettings().reminderInterval, onReminderDue)
+end
+
+-- Try a held reminder again (combat over, landed, zoned, left a city).
+-- Does nothing without a running series: nothing starts without a falloff.
+local function releaseHeld()
+	if reminderHeld and series then
+		reminderHeld = false
+		onReminderDue()
+	end
 end
 
 local function armSeries()
@@ -182,11 +207,11 @@ local function checkAuras()
 		cancelSeries()
 	end
 	if result.announce then
-		say(pickPhrase())
+		say(pick(Core.listFor("falloff", state)))
 	end
 	if result.afterCombat then
 		-- Buffs can become readable while the fight is still going.
-		say((InCombatLockdown() and "" or AFTER_COMBAT_PREFIX) .. pickPhrase())
+		say((InCombatLockdown() and "" or AFTER_COMBAT_PREFIX) .. pick("combat"))
 	end
 	if result.arm then
 		armSeries()
@@ -201,10 +226,7 @@ local function checkAuras()
 	end
 	combatEndRetries = 0
 	refreshExpiryCheck(state.now)
-	if reminderHeld and series then
-		reminderHeld = false
-		onReminderDue()
-	end
+	releaseHeld()
 end
 
 -- Decide one frame after the aura change, so that on death the dead state
@@ -223,6 +245,8 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+frame:RegisterEvent("PLAYER_CONTROL_GAINED")
+frame:RegisterEvent("PLAYER_UPDATE_RESTING")
 frame:RegisterUnitEvent("UNIT_AURA", "player")
 frame:SetScript("OnEvent", function(self, event, arg1)
 	if event == "ADDON_LOADED" then
@@ -242,11 +266,18 @@ frame:SetScript("OnEvent", function(self, event, arg1)
 		local hasBuff, expires = hasWellFed()
 		Core.baseline(tracker, hasBuff, expires)
 		refreshExpiryCheck(GetTime())
+		releaseHeld()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		-- Combat over: buffs can be read again, so settle anything that
 		-- happened while they were hidden.
 		combatEndRetries = COMBAT_END_RETRIES
 		onAuraChange()
+	elseif event == "PLAYER_CONTROL_GAINED" then
+		-- Landed from a flight path; wait a frame so UnitOnTaxi has settled.
+		C_Timer.After(0, releaseHeld)
+	elseif event == "PLAYER_UPDATE_RESTING" then
+		-- Left (or entered) a city or inn.
+		releaseHeld()
 	elseif event == "UNIT_AURA" then
 		onAuraChange()
 	end
@@ -274,7 +305,7 @@ SlashCmdList.FEELINGPECKISH = function(msg)
 		end
 	elseif command == "test" then
 		-- A sample message, whatever the settings say. Changes nothing.
-		say(pickPhrase())
+		say(pick("general"))
 	else
 		say((isEnabled() and "on" or "off") .. ". " .. USAGE)
 	end

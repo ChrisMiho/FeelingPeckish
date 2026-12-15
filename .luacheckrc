@@ -35,11 +35,13 @@ read_globals = {
 	"DEFAULT_CHAT_FRAME",
 	"GameTooltip",
 	"GetCursorPosition",
+	"IsInInstance",
 	"IsResting",
 	"Minimap",
 	"issecretvalue",
 	"UnitBuff",
 	"UnitIsDeadOrGhost",
+	"UnitOnTaxi",
 	"UIParent",
 	"UISpecialFrames",
 }
