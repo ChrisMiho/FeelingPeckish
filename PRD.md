@@ -102,17 +102,22 @@ Non-goals
 ### 3.2 Suppression
 
 A message (falloff or reminder) is skipped when any of these is true at the
-moment it would print. The two quiet rules are toggles (section 3.7), both on
-by default:
+moment it would print. The quiet rules are toggles (section 3.7), all on by
+default:
 
 | Condition | API | Setting | Reason |
 |-----------|-----|---------|--------|
 | Addon is off | `FeelingPeckishDB.enabled == false` | `enabled` | Player asked for quiet |
 | Dead or ghost | `UnitIsDeadOrGhost("player")` | `quietWhenDead` | Buffs drop on death; not funny |
 | Resting | `IsResting()` | `quietWhenResting` | In a city or inn you are probably about to eat |
+| In a battleground | `select(2, IsInInstance()) == "pvp"` | `quietInBattleground` | Busy fighting; the falloff message is skipped, the series still starts |
 
 A quiet toggle that is unticked removes that row: the message prints even
-while dead (or resting).
+while dead (or resting, or in a battleground).
+
+Flight paths are not in this table: a falloff on a flight path prints as
+normal. Only reminders are held there (section 3.3), when `quietOnTaxi`
+(`UnitOnTaxi("player")`) is on. Battlegrounds also hold reminders (3.3).
 
 ### 3.3 Reminders
 
@@ -141,6 +146,37 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
 - Cancel the series when the buff comes back, when the addon is turned off
   (by command or by Accept), when a new falloff restarts it, or when Accept
   turns `remindersOn` off. Only one series and one timer exist at a time.
+- **Holds.** A reminder that comes due is held, not counted and not printed,
+  for the first of these reasons that applies:
+  - `combat`: buffs cannot be read (see above).
+  - `taxi`: the player is on a flight path and `quietOnTaxi` is on.
+  - `battleground`: the player is in a battleground and
+    `quietInBattleground` is on.
+  - `resting`: only for a reminder already held for a flight or a
+    battleground, while the player is resting and `quietWhenResting` is on.
+    Resting alone never holds a reminder (it is counted and skipped, as
+    above), and a reminder held only for combat does not wait through a city.
+  At most one reminder is held, so a long flight gives one message on
+  landing, not a burst. The series records the latest reason it was held
+  for, and that reason picks the phrase list (section 3.4).
+- **Releases.** A held reminder is tried again, with the current state, at:
+  - a readable aura check (combat ends, as above);
+  - `PLAYER_CONTROL_GAINED` (landing), retried once a second, up to 5 times,
+    while still held for the flight;
+  - `PLAYER_ENTERING_WORLD` (a loading screen ends, for example leaving a
+    battleground);
+  - `PLAYER_UPDATE_RESTING` (leaving a city or inn);
+  - Accept in the settings window.
+  If a reason still applies (or a new one does), it stays held. Otherwise it
+  is counted and printed, and the series goes on at the normal interval. If
+  the player has Well Fed again, the held reminder is dropped silently.
+- A falloff in a battleground (with the box ticked) prints nothing but still
+  starts the series. If no reminder came due inside, nothing prints on
+  leaving, and the first reminder comes at its normal time. The falloff
+  message is never made up afterwards; the reminder is the catch-up.
+- Nothing here starts a series by itself: landing, leaving a battleground or
+  entering a raid only change when, or in which flavour, a message already
+  owed is printed.
 - Accept while a series is running (section 3.8): the pending reminder keeps
   its time. Later reminders use the new interval, count and until-fed
   settings. If the new count is already used up, the series ends after the
@@ -157,9 +193,21 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
 - Reminder: `FeelingPeckish: Still peckish: <phrase>`.
 - Falloff while buffs were hidden in combat (section 3.1), printed when the
   fight ends: `FeelingPeckish: Fight's over, no more Well Fed: <phrase>`.
-- All draw from the same 50-phrase pool (section 5), chosen at random, never
-  the same phrase twice in a row (the picker remembers the last index and
-  rerolls or skips it).
+- Phrases come from four lists matched to the moment (section 5, about 225
+  lines in all), chosen at random. Each list has its own picker, so no list
+  repeats a phrase twice in a row. The moment wins over the place:
+
+| Message | List | Prefix |
+|---------|------|--------|
+| Falloff in a raid, not in combat | `raid` | none |
+| Falloff anywhere else, not in combat | `general` | none |
+| Falloff that happened in combat, printed after | `combat` | `Fight's over, no more Well Fed: ` |
+| Reminder released on landing (latest hold reason: flight) | `flight` | `Still peckish: ` |
+| Reminder in a raid | `raid` | `Still peckish: ` |
+| Any other reminder (including one released after a battleground or a city) | `general` | `Still peckish: ` |
+| `/peckish test` | `general` | none |
+
+A raid is an instance of type `raid` (`select(2, IsInInstance())`).
 
 ### 3.5 Loaded message
 
@@ -198,6 +246,8 @@ SavedVariables: `FeelingPeckishDB`. Defaults reproduce v0.1.0.
 | `enabled` | boolean | `true` | |
 | `quietWhenDead` | boolean | `true` | |
 | `quietWhenResting` | boolean | `true` | |
+| `quietOnTaxi` | boolean | `true` | |
+| `quietInBattleground` | boolean | `true` | |
 | `remindersOn` | boolean | `true` | |
 | `reminderInterval` | number (seconds) | `60` | 30 to 600, multiple of 30 |
 | `reminderCount` | number | `1` | 1 to 10, whole number |
@@ -225,7 +275,9 @@ libraries), on first open. Top to bottom:
 - Title "FeelingPeckish" and a close box.
 - Tick box **Snack alerts on** (`enabled`).
 - Header **Stay quiet while**: tick boxes **Dead or a ghost**
-  (`quietWhenDead`) and **Resting (city or inn)** (`quietWhenResting`).
+  (`quietWhenDead`), **Resting (city or inn)** (`quietWhenResting`),
+  **On a flight path** (`quietOnTaxi`) and **In a battleground**
+  (`quietInBattleground`). The window is 462 high.
 - Header **Reminders**:
   - Tick box **Send reminders** (`remindersOn`).
   - Slider **Every**: 30 s to 10 min in 30 s steps, shown as "30 s",
@@ -386,6 +438,22 @@ globals with that prefix, such as the frame's close button.)
     `/reload` the turkey is in its bar with the other buttons, not on the
     minimap, and clicking it there opens the settings window. Its tooltip
     there has two lines, without "Drag to move this button."
+30. Fly a long flight path with a 30 s interval after Well Fed runs out:
+    nothing in the air, one `Still peckish:` on landing (a flight line),
+    then reminders resume.
+31. Well Fed runs out mid-flight: the falloff message prints in the air.
+32. Untick "On a flight path", Accept: reminders print in the air.
+33. Well Fed runs out in a battleground: nothing inside. After leaving, one
+    reminder (if one came due inside), then normal reminders.
+34. Untick "In a battleground", Accept: messages print inside as anywhere
+    else.
+35. In Onyxia's Lair (or any raid), let Well Fed run out out of combat: a
+    raid-flavoured message.
+36. Let Well Fed run out, then fly to a city with a 30 s interval: nothing in
+    the air, nothing in the city; one `Still peckish:` (general flavour) on
+    walking out of the city.
+37. Log in without Well Fed, fly, land, enter and leave a battleground:
+    nothing is ever printed.
 
 ## 5. Phrases
 
@@ -395,7 +463,7 @@ has its own picker, so no list repeats a phrase back-to-back. Sizes are
 targets, not exact counts: add or cut phrases freely, keeping each list
 non-empty and free of duplicates. A phrase may appear in more than one list.
 
-- **`general`** (about 75): Well Fed ran out out in the world, most reminders
+- **`general`** (about 75): Well Fed ran out in the world, most reminders
   (after `Still peckish: `) and `/peckish test`. Lines must read fine alone and
   after that prefix. Includes a few "there goes your bonus XP" jokes (Well Fed
   gives bonus XP from kills in Forever).

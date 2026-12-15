@@ -4,7 +4,7 @@ World of Warcraft: Forever addon (Lua 5.1, Interface 16001). When the
 player's "Well Fed" food buff falls off it prints a silly message to the
 player's own chat frame (never to a chat channel), then reminds them if they
 have not eaten again (by default once, 60 s later). `/peckish` opens a small
-settings window: quiet while dead or resting, and the reminder interval, count
+settings window: quiet while dead, resting, on a flight path or in a battleground, and the reminder interval, count
 or "until I eat". `/peckish on` and `/peckish off` toggle the addon and
 `/peckish test` prints a sample message. `/peck` is a short form of
 `/peckish`. Settings
@@ -89,6 +89,10 @@ list; for example:
 - `/reload` (or log out and in): all settings are kept.
 - The turkey button on the minimap opens the window on a click and moves
   when dragged; its place survives `/reload`.
+- Long flight, 30 s interval, Well Fed run out: nothing in the air, one
+  "Still peckish" on landing.
+- Well Fed runs out in a battleground: nothing inside; one reminder after
+  leaving (if one came due inside).
 
 ## Changes and releases
 
