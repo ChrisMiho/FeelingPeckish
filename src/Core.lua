@@ -16,6 +16,8 @@ Core.DEFAULTS = {
 	reminderInterval = 60, -- seconds between reminders
 	reminderCount = 1,
 	remindUntilFed = false,
+	quietOnTaxi = true, -- hold messages while on a flight path
+	quietInBattleground = true, -- no messages in a battleground
 	minimapButton = true, -- show the button on the minimap
 	minimapAngle = 215, -- where it sits: degrees, 0 = east, counter-clockwise
 }
@@ -107,11 +109,13 @@ function Core.expiryCheckDelay(tracker, now)
 end
 
 -- True when a message may be printed right now.
--- state: { dead, resting }
+-- state: { dead, resting, onTaxi, inBattleground, inRaid } (missing = false).
+-- onTaxi and inRaid do not matter here; only the other three can silence.
 function Core.canSpeak(state, settings)
 	return settings.enabled
 		and not (state.dead and settings.quietWhenDead)
 		and not (state.resting and settings.quietWhenResting)
+		and not (state.inBattleground and settings.quietInBattleground)
 end
 
 -- True when a reminder series should stay alive.
@@ -159,7 +163,8 @@ end
 
 -- Called whenever the player's auras change, when Well Fed is due to run
 -- out, and when combat ends.
--- state: { hasBuff, expires, now, dead, resting }
+-- state: { hasBuff, expires, now, dead, resting, onTaxi, inBattleground,
+--          inRaid } (the last three missing = false)
 -- Returns { announce = bool, arm = bool, cancel = bool, afterCombat = bool }:
 --   announce:    print a falloff phrase now
 --   arm:         (re)start the reminder series, replacing any pending one
