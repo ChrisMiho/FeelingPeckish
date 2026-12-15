@@ -7,8 +7,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - New: four themed phrase lists (225 phrases, with World of Warcraft: Forever
   flavour): the usual ones, after a fight, after a flight, and for raids.
-- New: quiet on flight paths. Reminders wait while you fly and you get one
-  when you land. Untick "On a flight path" to hear them in the air.
+- New: quiet on flight paths. Reminders wait while you fly. If one came due
+  in the air, you get it when you land. Untick "On a flight path" to hear
+  them in the air.
 - New: quiet in battlegrounds. Nothing prints inside, and a reminder that
   came due waits until you leave. Untick "In a battleground" to turn it off.
 

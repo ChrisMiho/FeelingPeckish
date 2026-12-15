@@ -22,8 +22,9 @@ you once more. That is the whole addon.
 - **Only you see it.** Messages go to your own chat frame. Nothing is ever
   sent to say, party, raid, guild or any other channel.
 - **Knows when to be quiet.** No messages while you are dead, resting in a
-  city or an inn, or in a battleground. On a flight path, reminders wait and
-  you get one when you land. All of these are switches you can turn off.
+  city or an inn, or in a battleground. On a flight path, reminders wait; if
+  one came due in the air, you get it when you land. All of these are
+  switches you can turn off.
 - **Stays out of your fights.** If the buff runs out mid-combat, it waits and
   tells you once when the fight is over.
 - **Click or type.** A little turkey on your minimap opens the settings, or

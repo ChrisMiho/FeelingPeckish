@@ -87,7 +87,8 @@ Non-goals
     `remindersOn`, start the reminder series from now. This is the falloff
     message, not a reminder, and does not count toward `reminderCount`. If
     the player is still in combat at that check (`InCombatLockdown()`), the
-    message is the plain `<phrase>` instead.
+    message is the plain `<phrase>` instead, from the falloff's list (the
+    combat lines say the fight is over).
   - Well Fed is there after all: print nothing.
 - **One message per falloff.** Every falloff prints at most one falloff
   message: either the plain one or the "Fight's over" one, never both.
@@ -127,9 +128,9 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
 - On a falloff (buff lost while the addon is on and `remindersOn`), start a
   series: the first reminder is due `reminderInterval` seconds later, using
   `C_Timer.NewTimer`, **even if the falloff message itself was suppressed**
-  for being dead or resting. Each reminder checks the conditions when it
-  comes due, so a player who dies, releases and runs out of town without
-  eating still gets nagged.
+  for being dead, resting or in a battleground. Each reminder checks the
+  conditions when it comes due, so a player who dies, releases and runs out
+  of town without eating still gets nagged.
 - Each time a reminder comes due:
   - If the player has Well Fed again, the series ends silently.
   - Otherwise, if no suppression applies, print `Still peckish: <phrase>`.
@@ -162,13 +163,15 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
 - **Releases.** A held reminder is tried again, with the current state, at:
   - a readable aura check (combat ends, as above);
   - `PLAYER_CONTROL_GAINED` (landing), retried once a second, up to 5 times,
-    while still held for the flight;
+    while still held for the flight (a reminder that comes due and is held
+    for the flight during those retries keeps them going);
   - `PLAYER_ENTERING_WORLD` (a loading screen ends, for example leaving a
     battleground);
   - `PLAYER_UPDATE_RESTING` (leaving a city or inn);
   - Accept in the settings window.
   If a reason still applies (or a new one does), it stays held. Otherwise it
-  is counted and printed, and the series goes on at the normal interval. If
+  is counted, and printed unless a quiet rule such as dead applies, and the
+  series goes on at the normal interval. If
   the player has Well Fed again, the held reminder is dropped silently.
 - A falloff in a battleground (with the box ticked) prints nothing but still
   starts the series. If no reminder came due inside, nothing prints on
@@ -202,6 +205,7 @@ reminder 60 seconds after the falloff, exactly as in v0.1.0.
 | Falloff in a raid, not in combat | `raid` | none |
 | Falloff anywhere else, not in combat | `general` | none |
 | Falloff that happened in combat, printed after | `combat` | `Fight's over, no more Well Fed: ` |
+| Falloff that happened in combat, read while still in combat | `raid` in a raid, else `general` | none |
 | Reminder released on landing (latest hold reason: flight) | `flight` | `Still peckish: ` |
 | Reminder in a raid | `raid` | `Still peckish: ` |
 | Any other reminder (including one released after a battleground or a city) | `general` | `Still peckish: ` |
@@ -349,7 +353,7 @@ For players who would rather click than type a command.
 | `src/Core.lua` | Pure logic. Settings defaults and normalisation, the quiet rules, the reminder-series decisions (arm on falloff; print, repeat or stop when a reminder is due), control greying, interval text and `/peckish` argument parsing. No WoW API calls |
 | `src/Options.lua` | Game code: the settings window. Builds it on first open, holds the draft, calls `ns.applySettings` on Accept. Loaded after `Core.lua`, before `Init.lua` |
 | `src/MinimapButton.lua` | Game code: the minimap button. Loaded after `Options.lua`, before `Init.lua`. The position maths (`minimapOffset`, `minimapAngle`) is in `Core.lua` |
-| `src/Init.lua` | Thin glue: event frame, `ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEAVING_WORLD`, `UNIT_AURA`, `C_Timer`, slash command, SavedVariables, printing |
+| `src/Init.lua` | Thin glue: event frame (`ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD`, `PLAYER_LEAVING_WORLD`, `PLAYER_REGEN_ENABLED`, `PLAYER_CONTROL_GAINED`, `PLAYER_UPDATE_RESTING`, `UNIT_AURA`), `C_Timer`, slash command, SavedVariables, printing |
 | `spec/` | busted tests for `Phrases` and `Core` |
 
 Load order in the `.toc`: `Phrases`, `Core`, `Options`, `MinimapButton`,
@@ -447,7 +451,7 @@ globals with that prefix, such as the frame's close button.)
     reminder (if one came due inside), then normal reminders.
 34. Untick "In a battleground", Accept: messages print inside as anywhere
     else.
-35. In Onyxia's Lair (or any raid), let Well Fed run out out of combat: a
+35. In Onyxia's Lair (or any raid), let Well Fed run out while out of combat: a
     raid-flavoured message.
 36. Let Well Fed run out, then fly to a city with a 30 s interval: nothing in
     the air, nothing in the city; one `Still peckish:` (general flavour) on

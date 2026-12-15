@@ -29,6 +29,7 @@ That is how you know it is working.
 | Well Fed runs out, or you cancel it | `FeelingPeckish: <a silly line>` |
 | You still have not eaten 60 seconds later | `FeelingPeckish: Still peckish: <a silly line>` |
 | Well Fed ran out during a fight | Nothing during the fight. When it ends: `FeelingPeckish: Fight's over, no more Well Fed: <a silly line>` |
+| A reminder came due while you were flying | Nothing in the air. As you land: `FeelingPeckish: Still peckish: <a flight joke>` |
 
 There are four lists of silly lines (about 225 in all), matched to the moment:
 the usual ones, after a fight, after a flight, and for raids. They are picked
@@ -72,7 +73,7 @@ Click the minimap button or type `/peckish` to open the window. Nothing changes 
 | Snack alerts on | On | The main switch, the same as `/peckish on` and `/peckish off` |
 | Stay quiet while: Dead or a ghost | On | No messages while you are dead |
 | Stay quiet while: Resting (city or inn) | On | No messages in a city or an inn, where you are probably about to eat anyway |
-| Stay quiet while: On a flight path | On | Reminders wait while you fly, and you get one when you land. The message when Well Fed runs out still prints in the air |
+| Stay quiet while: On a flight path | On | Reminders wait while you fly. If one came due in the air, you get it when you land. The message when Well Fed runs out still prints in the air |
 | Stay quiet while: In a battleground | On | No messages in a battleground. A reminder that came due inside waits and prints when you leave |
 | Send reminders | On | Remind you after the first message if you still have not eaten |
 | Every | 1 min | The time between reminders, from 30 seconds to 10 minutes |
