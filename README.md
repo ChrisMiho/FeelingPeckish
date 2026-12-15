@@ -93,17 +93,25 @@ every push and pull request.
 
 ### Releasing
 
-1. Move the `Unreleased` notes in `CHANGELOG.md` under a new version heading.
+1. Move the `Unreleased` notes in `CHANGELOG.md` under a new version heading
+   such as `## [1.3.0] - 2026-12-20`, and leave `## [Unreleased]` empty.
 2. Commit, then tag and push:
 
    ```bash
-   git tag -a v0.1.0 -m "v0.1.0"
+   git tag -a v1.3.0 -m "v1.3.0"
    git push origin main --follow-tags
    ```
 
-3. The Release workflow builds the zip and attaches it to a GitHub release.
-   It also uploads to CurseForge once that is set up; see
-   [docs/curseforge/README.md](docs/curseforge/README.md).
+3. The Release workflow builds `FeelingPeckish-<version>.zip`, attaches it to
+   a GitHub release titled `FeelingPeckish <version>` and uploads it to
+   CurseForge (see [docs/curseforge/README.md](docs/curseforge/README.md)).
+   The shipped changelog starts at the new version, without `Unreleased`.
+
+   The workflow stops before uploading anything if the addon name or
+   CurseForge project ID in the repo is not FeelingPeckish's, if notes are
+   still listed under `Unreleased`, or if the top changelog heading does not
+   match the tag. Fix the problem, then move the tag:
+   `git tag -d v1.3.0`, `git push origin :refs/tags/v1.3.0`, and tag again.
 
 ## Licence
 

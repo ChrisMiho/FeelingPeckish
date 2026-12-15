@@ -1,11 +1,16 @@
 name: Release
 
 # Runs when a version tag such as v0.1.0 is pushed. The packager stamps the
-# version into the .toc, builds the zip and attaches it to a GitHub release.
-# It also uploads the zip to CurseForge once both of these exist (until then
-# the packager skips that step): "## X-Curse-Project-ID: <id>" in
-# FeelingPeckish.toc, and a repository secret named CF_API_KEY.
-# See docs/curseforge/README.md.
+# version into the .toc, builds the zip, attaches it to a GitHub release and
+# uploads it to CurseForge ("## X-Curse-Project-ID" in FeelingPeckish.toc,
+# token in the CF_API_KEY repository secret). See docs/curseforge/README.md.
+#
+# Every release name carries the addon name, so a file uploaded to the wrong
+# place is easy to spot: the zip and the CurseForge file are named
+# "FeelingPeckish-<version>", the GitHub release "FeelingPeckish <version>".
+# The "Check this is FeelingPeckish" step stops the release before any upload
+# if the name or the CurseForge project ID in the repo is not this addon's.
+# The shipped changelog starts at the released version, not "Unreleased".
 on:
   push:
     tags:
@@ -13,6 +18,10 @@ on:
 
 permissions:
   contents: write
+
+env:
+  ADDON_NAME: FeelingPeckish
+  CURSEFORGE_PROJECT_ID: "1873809"
 
 jobs:
   release:
@@ -22,7 +31,50 @@ jobs:
         with:
           fetch-depth: 0 # full history, for the changelog
 
+      - name: Check this is FeelingPeckish
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          toc="$ADDON_NAME.toc"
+          [ -f "$toc" ] || fail "$toc not found"
+          package_as="$(sed -n 's/^package-as: *//p' .pkgmeta | tr -d '\r')"
+          [ "$package_as" = "$ADDON_NAME" ] || fail ".pkgmeta package-as is '$package_as', expected '$ADDON_NAME'"
+          title="$(sed -n 's/^## Title: *//p' "$toc" | tr -d '\r')"
+          [ "$title" = "$ADDON_NAME" ] || fail "$toc Title is '$title', expected '$ADDON_NAME'"
+          cf_id="$(sed -n 's/^## X-Curse-Project-ID: *//p' "$toc" | tr -d '\r')"
+          [ "$cf_id" = "$CURSEFORGE_PROJECT_ID" ] || fail "$toc X-Curse-Project-ID is '$cf_id', expected '$CURSEFORGE_PROJECT_ID'"
+          echo "OK: $ADDON_NAME, CurseForge project $cf_id"
+
+      # The packager ships CHANGELOG.md as the release notes, so drop the
+      # "## [Unreleased]" heading (in this build only, never committed).
+      # Anything still listed under it was not moved under the new version
+      # heading, so stop rather than ship it under the wrong version.
+      - name: Drop the Unreleased heading from the changelog
+        run: |
+          leftover="$(awk '/^## \[Unreleased\]/{f=1; next} /^## /{f=0} f && NF' CHANGELOG.md)"
+          if [ -n "$leftover" ]; then
+            echo "::error::CHANGELOG.md still has notes under [Unreleased]. Move them under the $GITHUB_REF_NAME heading, then re-tag."
+            echo "$leftover"
+            exit 1
+          fi
+          awk '/^## \[Unreleased\]/{f=1; next} /^## /{f=0} !f' CHANGELOG.md > CHANGELOG.tmp
+          mv CHANGELOG.tmp CHANGELOG.md
+          top="$(grep -m1 '^## ' CHANGELOG.md | tr -d '\r')"
+          case "$top" in
+            "## [${GITHUB_REF_NAME#v}]"*) echo "Changelog starts at: $top" ;;
+            *) echo "::error::CHANGELOG.md starts at '$top', expected a '## [${GITHUB_REF_NAME#v}]' heading for $GITHUB_REF_NAME."; exit 1 ;;
+          esac
+
+      # -n "<zip name>:<CurseForge file name>". The packager's default
+      # CurseForge name is the bare version; this puts the addon name first.
       - uses: BigWigsMods/packager@v2.6.1
+        with:
+          args: -n "{package-name}-{project-version}{nolib}{classic}:{package-name}-{project-version}{classic}{nolib}"
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
+
+      # The packager always titles the GitHub release with the bare tag.
+      - name: Put the addon name in the GitHub release title
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$ADDON_NAME $GITHUB_REF_NAME"

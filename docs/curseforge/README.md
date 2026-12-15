@@ -54,28 +54,20 @@ Steps only you can do, in order:
 
 ### Automatic uploads for later releases
 
-After the project exists, each `v*` tag can upload itself:
+Set up: `FeelingPeckish.toc` has `## X-Curse-Project-ID: 1873809` and the
+repository has a `CF_API_KEY` secret holding a CurseForge API token
+(<https://authors.curseforge.com/account/api-tokens>). Never commit the token.
+To replace it: Settings > Secrets and variables > Actions > `CF_API_KEY`.
 
-1. Copy the project ID from the project page ("About this project") and add
-   this line to `FeelingPeckish.toc`, under `## X-Website`:
-
-   ```
-   ## X-Curse-Project-ID: 123456
-   ```
-
-2. Create an API token at
-   <https://authors.curseforge.com/account/api-tokens>.
-3. In the GitHub repo: Settings > Secrets and variables > Actions > New
-   repository secret, named `CF_API_KEY`, with the token as its value. Never
-   commit the token.
-
-The Release workflow already passes `CF_API_KEY` to the packager; until both
-pieces exist it skips the upload and only makes the GitHub release.
+Each `v*` tag then uploads `FeelingPeckish-<version>` to the project. The
+project ID is also pinned in `.github/workflows/release.yml`; the release
+stops before uploading if the two disagree, so change both together.
 
 ## Before each release
 
 - `luacheck .` and `busted` pass.
 - The in-game checks in `PRD.md` section 4.3 that the change touches.
-- `CHANGELOG.md` has the new version heading.
+- `CHANGELOG.md` has the new version heading at the top, matching the tag,
+  and nothing left under `## [Unreleased]`.
 - If the page text or pictures changed, update them on CurseForge too; the
   site does not read this folder.
